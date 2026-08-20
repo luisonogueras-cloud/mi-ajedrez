@@ -5,9 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Ajedrez</title>
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#0E141A">
-<link rel="icon" href="icon-192.png" type="image/png">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#12100e">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.5/peerjs.min.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -195,13 +193,45 @@
   .time-group { grid-template-columns: 1fr 1fr 1fr; }
   #timeBar { margin-top: 4px; }
 
-  .mode-btn, .diff-btn {
+  .diff-btn {
     font: 500 12px/1.2 var(--f-body); color: var(--txt-dim); background: none;
-    border: 1px solid var(--line); border-radius: 9px; padding: 10px 8px; cursor: pointer;
-    min-height: 40px; text-align: center;
+    border: 1px solid var(--line); border-radius: 10px; padding: 10px 8px; cursor: pointer;
+    min-height: 40px; text-align: center; transition: border-color .15s, color .15s;
   }
-  .mode-btn:hover, .diff-btn:hover { border-color: var(--line-strong); color: var(--txt); }
-  .mode-btn.active, .diff-btn.active { border-color: var(--live); color: var(--txt); box-shadow: inset 0 0 0 1px var(--live); }
+  .diff-btn:hover { border-color: var(--line-strong); color: var(--txt); }
+  .diff-btn.active { border-color: var(--live); color: var(--txt); box-shadow: inset 0 0 0 1px var(--live); }
+
+  .mode-btn {
+    display: flex; flex-direction: column; align-items: flex-start; gap: 7px;
+    font: 500 12px/1.2 var(--f-body); color: var(--txt-dim); background: var(--surface);
+    border: 1px solid var(--line); border-radius: 13px; padding: 11px 12px 10px; cursor: pointer;
+    min-height: 84px; text-align: left; transition: border-color .15s, transform .15s, box-shadow .15s, background-color .15s;
+  }
+  .mode-btn .mb-icon { width: 40px; height: 40px; border-radius: 9px; flex: 0 0 auto; position: relative; }
+  .mode-btn .mb-title { font-weight: 600; font-size: 13px; color: var(--txt); }
+  .mode-btn .mb-desc { display: block; font-weight: 400; font-size: 10.5px; color: var(--txt-faint); margin-top: -3px; }
+  .mode-btn:hover { border-color: var(--line-strong); transform: translateY(-1px); }
+  .mode-btn.active { border-color: var(--live); background: var(--gold-hover); box-shadow: inset 0 0 0 1px var(--live), 0 8px 18px -10px var(--live); }
+
+  /* Vista previa "2 jugadores": dos identidades enfrentadas, como en la
+     tira de jugadores dentro de la partida (avatar claro / avatar oscuro). */
+  .mb-icon-vs { display: flex; align-items: center; }
+  .mb-face {
+    width: 22px; height: 22px; border-radius: 7px; display: grid; place-items: center;
+    font: 700 9.5px/1 var(--f-data); border: 1px solid var(--line-strong);
+  }
+  .mb-face-w { background: #EFE7DA; color: #1D2B33; margin-right: -8px; z-index: 2; box-shadow: 2px 0 5px rgba(0,0,0,.28); }
+  .mb-face-b { background: #1B242A; color: #8FA6B2; z-index: 1; }
+
+  /* Vista previa con tablero + fichas para los demas modos. */
+  .mb-icon-board {
+    overflow: hidden;
+    background-image: conic-gradient(var(--light-sq) 90deg, var(--dark-sq) 90deg 180deg, var(--light-sq) 180deg 270deg, var(--dark-sq) 270deg);
+    background-size: 50% 50%;
+  }
+  .mbb-piece { position: absolute; width: 62%; height: 62%; filter: drop-shadow(0 1px 2px rgba(0,0,0,.45)); }
+  .mbb-piece.p1 { left: 1px; bottom: 1px; }
+  .mbb-piece.p2 { right: 1px; top: 1px; }
 
   #colorBar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
   .color-btn { display: flex; height: 34px; border-radius: 8px; overflow: hidden; border: 1px solid var(--line); background: none; cursor: pointer; padding: 0; }
@@ -220,15 +250,19 @@
   #pieceFilter input { accent-color: var(--live); width: 15px; height: 15px; margin: 0; }
   #pieceBar { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
   #pieceBar.only-ok .piece-btn.nc { display: none; }
-  .piece-btn { border: 1px solid var(--line); background: none; border-radius: 10px; padding: 7px; cursor: pointer; text-align: left; color: var(--txt-dim); font: 500 11.5px/1.3 var(--f-body); }
+  .piece-btn {
+    display: flex; align-items: center; gap: 9px;
+    border: 1px solid var(--line); background: none; border-radius: 10px; padding: 6px 9px; cursor: pointer;
+    text-align: left; color: var(--txt-dim); font: 500 11.5px/1.3 var(--f-body);
+  }
   .piece-btn:hover { border-color: var(--line-strong); }
   .piece-btn.active { border-color: var(--live); color: var(--txt); box-shadow: inset 0 0 0 1px var(--live); }
-  .piece-btn .pv { display: grid; grid-template-columns: 1fr 1fr; border-radius: 5px; overflow: hidden; margin-bottom: 5px; }
-  .piece-btn .pv span { aspect-ratio: 1; display: grid; place-items: center; }
+  .piece-btn .pv { display: flex; flex: 0 0 auto; width: 38px; height: 38px; border-radius: 7px; overflow: hidden; }
+  .piece-btn .pv span { flex: 1; display: grid; place-items: center; }
   .piece-btn .pv span:first-child { background: var(--light-sq); }
   .piece-btn .pv span:last-child { background: var(--dark-sq); }
-  .piece-btn .pv svg { width: 92%; height: 92%; }
-  .lic { display: inline-block; margin-top: 3px; font-family: var(--f-data); font-size: 8.5px; padding: 1px 5px; border-radius: 999px; }
+  .piece-btn .pv svg { width: 85%; height: 85%; }
+  .lic { display: inline-block; margin-top: 2px; font-family: var(--f-data); font-size: 8.5px; padding: 1px 5px; border-radius: 999px; }
   .lic.ok { color: var(--live); background: color-mix(in srgb, var(--live) 15%, transparent); }
   .lic.nc { color: var(--alert); background: color-mix(in srgb, var(--alert) 15%, transparent); }
   #credits { margin-top: 18px; font-size: 11px; color: var(--txt-faint); line-height: 1.6; }
@@ -236,6 +270,122 @@
   #onlineSetupPanel { margin-top: 8px; }
   #onlineRoomCodeDisplay { font-family: var(--f-data); }
   #onlineStatus { font-size: 12px; color: var(--txt-dim); text-align: center; margin-top: 8px; min-height: 16px; }
+
+  /* ============ LANDING (PANTALLA DE INICIO) ============ */
+  /* Al cargar la pagina, #appLayout arranca con la clase "landing": el
+     panel de ajustes (que ya trae todas las opciones de modo/dificultad/
+     tiempo) se muestra a pantalla completa como bienvenida, y el tablero
+     queda oculto detras hasta que el jugador confirma con "Jugar". Las
+     secciones secundarias (tiempo, apariencia) arrancan colapsadas para
+     que lo esencial entre en una pantalla sin necesitar scroll. */
+  #appLayout.landing #rail,
+  #appLayout.landing #mainRow,
+  #appLayout.landing #tabbar,
+  #appLayout.landing #scrim { display: none; }
+
+  #appLayout.landing #settingsPanel {
+    position: fixed; inset: 0; width: 100%; max-width: none; height: 100%;
+    transform: none; border: 0; border-radius: 0; align-items: center;
+    background:
+      radial-gradient(circle at 50% 0%, var(--gold-soft) 0%, transparent 60%),
+      var(--surface);
+  }
+  #appLayout.landing #settingsRow { display: none; }
+  /* #settingsBody se queda a todo el ancho: es el contenedor que hace
+     scroll, asi que su barra de desplazamiento nativa queda pegada al
+     borde real de la pantalla (no en el medio, al lado de una columna
+     angosta). El contenido visible se centra adentro, en #settingsBodyInner. */
+  #appLayout.landing #settingsBody { width: 100%; }
+  #appLayout.landing #settingsBodyInner {
+    width: 100%; max-width: 420px; margin: 0 auto;
+    padding-top: max(5vh, 20px);
+  }
+
+  #landingHero { display: none; position: relative; flex-direction: column; align-items: center; text-align: center; gap: 4px; padding: 20px 0 16px; }
+  #appLayout.landing #landingHero { display: flex; }
+  #landingHero::before {
+    content: ''; position: absolute; top: -8px; left: 50%; transform: translateX(-50%);
+    width: 128px; height: 128px; border-radius: 50%; pointer-events: none; z-index: 0;
+    background-image: repeating-conic-gradient(var(--line-strong) 0% 25%, transparent 0% 50%);
+    background-size: 15px 15px;
+    -webkit-mask-image: radial-gradient(circle, #000 35%, transparent 70%);
+    mask-image: radial-gradient(circle, #000 35%, transparent 70%);
+    opacity: .5;
+  }
+  #landingHero > * { position: relative; z-index: 1; }
+  #landingIconWrap {
+    width: 60px; height: 60px; border-radius: 17px; display: grid; place-items: center;
+    background: linear-gradient(155deg, var(--live), color-mix(in srgb, var(--live) 45%, var(--page)));
+    box-shadow: 0 12px 26px -8px var(--live); margin-bottom: 4px;
+    animation: landingPop .5s cubic-bezier(.25,.9,.35,1.25);
+  }
+  #landingIconWrap svg { width: 32px; height: 32px; filter: drop-shadow(0 2px 3px rgba(0,0,0,.3)); }
+  @keyframes landingPop { from { transform: scale(.55); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  #landingTitle {
+    font-family: var(--f-display); font-weight: 800; font-size: 27px; letter-spacing: -.02em;
+    background: linear-gradient(120deg, var(--txt) 35%, var(--live));
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  #landingSubtitle { margin: 0; color: var(--txt-dim); font-size: 13px; }
+
+  #timeToggle, #appearanceToggle { display: none; }
+  #appLayout.landing #timeToggle, #appLayout.landing #appearanceToggle {
+    display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%;
+    margin-top: 10px; padding: 9px 10px; border: 1px dashed var(--line-strong); border-radius: 10px;
+    background: none; color: var(--txt-dim); font: 500 12px var(--f-body); cursor: pointer;
+  }
+  #timeToggle:hover, #appearanceToggle:hover { color: var(--txt); border-color: var(--live); }
+  #timeToggle svg:first-child { color: var(--txt-faint); flex: 0 0 auto; }
+  #timeToggle .chev, #appearanceToggle .chev { transition: transform .2s; flex: 0 0 auto; }
+  #timeToggle.expanded .chev, #appearanceToggle.expanded .chev { transform: rotate(180deg); }
+  #appLayout.landing #timeBar,
+  #appLayout.landing #appearanceSection { display: none; }
+  #appLayout.landing #timeBar.expanded,
+  #appLayout.landing #appearanceSection.expanded { display: block; margin-top: 8px; }
+
+  #landingFooter { display: none; }
+  #appLayout.landing #landingFooter {
+    display: block; flex: 0 0 auto; width: 100%; max-width: 420px; margin: 0 auto;
+    padding: 16px 16px 20px; position: relative;
+  }
+  #appLayout.landing #landingFooter::before {
+    content: ''; position: absolute; left: 0; right: 0; top: -26px; height: 26px;
+    background: linear-gradient(to bottom, transparent, var(--surface) 88%); pointer-events: none;
+  }
+  #landingPlayBtn {
+    width: 100%; padding: 15px; border-radius: 12px; border: 1px solid var(--live);
+    background: var(--live); color: var(--live-on); font: 700 15px/1 var(--f-body); cursor: pointer;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    box-shadow: 0 10px 24px -10px var(--live); transition: transform .15s, box-shadow .15s, filter .15s;
+    animation: ctaGlow 2.6s ease-in-out infinite;
+  }
+  #landingPlayBtn:hover { filter: brightness(1.05); transform: translateY(-1px); }
+  #landingPlayBtn:active { transform: translateY(0); animation: none; }
+  @keyframes ctaGlow {
+    0%, 100% { box-shadow: 0 10px 24px -10px var(--live); }
+    50% { box-shadow: 0 12px 32px -6px var(--live); }
+  }
+
+  /* En pantallas mas anchas hay espacio de sobra a los costados: en vez de
+     dejarlo vacio y forzar scroll vertical, la landing usa mas ancho y
+     reparte "Piezas"/"Temas"/"Colores" en mas columnas. */
+  @media (min-width: 640px) {
+    #appLayout.landing #settingsBodyInner,
+    #appLayout.landing #landingFooter { max-width: 640px; }
+    #appLayout.landing #modeBar { grid-template-columns: repeat(4, 1fr); }
+    #appLayout.landing #appearanceSection #themeBar { grid-template-columns: repeat(4, 1fr); }
+    #appLayout.landing #appearanceSection #colorBar { grid-template-columns: repeat(6, 1fr); }
+    #appLayout.landing #appearanceSection #pieceBar { grid-template-columns: repeat(3, 1fr); }
+  }
+  @media (min-width: 920px) {
+    #appLayout.landing #settingsBodyInner,
+    #appLayout.landing #landingFooter { max-width: 820px; }
+    #appLayout.landing #appearanceSection #pieceBar { grid-template-columns: repeat(4, 1fr); }
+  }
+  /* La atribucion de licencias no hace falta en la primera pantalla: se
+     puede consultar despues, desde Ajustes, y asi se gana espacio. */
+  #appLayout.landing #appearanceSection #credits { display: none; }
+  #appLayout.landing #appearanceSection .menu-label { margin: 10px 0 6px; }
 
   /* ============ CHAT EN LINEA ============ */
   #onlineChatToggle {
@@ -406,7 +556,7 @@
 <symbol id="i-users" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.4"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16.5 5.2a3.4 3.4 0 0 1 0 6.6M17.5 14.4A6.5 6.5 0 0 1 21.5 20"/></g></symbol>
 </defs></svg>
 
-<div id="appLayout">
+<div id="appLayout" class="landing">
   <header id="rail">
     <div id="brand"><svg viewBox="0 0 100 100" id="brandPiece"><use href="#caliente-wN" width="100" height="100"/></svg>Ajedrez</div>
     <span id="settingsSummary">2 jugadores &middot; Sin tiempo</span>
@@ -500,11 +650,47 @@
       </button>
     </div>
     <div id="settingsBody">
+     <div id="settingsBodyInner">
+      <div id="landingHero">
+        <div id="landingIconWrap">
+          <svg viewBox="0 0 100 100"><use href="#caliente-wN" width="100" height="100"/></svg>
+        </div>
+        <div id="landingTitle">Ajedrez</div>
+        <p id="landingSubtitle">Elegi como queres jugar</p>
+      </div>
       <div id="modeBar">
-        <button class="mode-btn active" id="mode2p">2 jugadores</button>
-        <button class="mode-btn" id="modeCpu">Vs computadora</button>
-        <button class="mode-btn" id="modePuzzle">Resolver problemas</button>
-        <button class="mode-btn" id="modeOnline">Jugar en linea</button>
+        <button class="mode-btn active" id="mode2p">
+          <span class="mb-icon mb-icon-vs">
+            <span class="mb-face mb-face-w">B</span>
+            <span class="mb-face mb-face-b">N</span>
+          </span>
+          <span class="mb-title">2 jugadores</span>
+          <span class="mb-desc">Mismo dispositivo</span>
+        </button>
+        <button class="mode-btn" id="modeCpu">
+          <span class="mb-icon mb-icon-board">
+            <svg class="pc mbb-piece p1" viewBox="0 0 100 100"><use href="#caliente-wN" width="100" height="100"/></svg>
+            <svg class="pc mbb-piece p2" viewBox="0 0 100 100"><use href="#caliente-bK" width="100" height="100"/></svg>
+          </span>
+          <span class="mb-title">Vs computadora</span>
+          <span class="mb-desc">Elegi el nivel</span>
+        </button>
+        <button class="mode-btn" id="modePuzzle">
+          <span class="mb-icon mb-icon-board">
+            <svg class="pc mbb-piece p1" viewBox="0 0 100 100"><use href="#caliente-wQ" width="100" height="100"/></svg>
+            <svg class="pc mbb-piece p2" viewBox="0 0 100 100"><use href="#caliente-bK" width="100" height="100"/></svg>
+          </span>
+          <span class="mb-title">Resolver problemas</span>
+          <span class="mb-desc">Retos tacticos</span>
+        </button>
+        <button class="mode-btn" id="modeOnline">
+          <span class="mb-icon mb-icon-board">
+            <svg class="pc mbb-piece p1" viewBox="0 0 100 100"><use href="#caliente-wK" width="100" height="100"/></svg>
+            <svg class="pc mbb-piece p2" viewBox="0 0 100 100"><use href="#caliente-bN" width="100" height="100"/></svg>
+          </span>
+          <span class="mb-title">Jugar en linea</span>
+          <span class="mb-desc">Con un amigo</span>
+        </button>
       </div>
 
       <div id="diffBar" style="display:none;">
@@ -537,6 +723,11 @@
         <div id="onlineStatus" style="font-size:12px; color:var(--ink-dim); text-align:center; margin-top:6px; min-height:16px;"></div>
       </div>
 
+      <button type="button" id="timeToggle">
+        <svg viewBox="0 0 24 24" width="14" height="14"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 7v5l3 3M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Z"/></svg>
+        <span id="timeToggleLabel">Sin tiempo</span>
+        <svg class="chev" viewBox="0 0 24 24" width="13" height="13"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M6 9l6 6 6-6"/></svg>
+      </button>
       <div id="timeBar">
         <div class="time-all">
           <button class="diff-btn active" data-time="0" data-inc="0">Sin tiempo</button>
@@ -560,14 +751,27 @@
           <button class="diff-btn" data-time="30" data-inc="0">30 min</button>
         </div>
       </div>
-      <div class="menu-label">Tema de la aplicacion</div>
-      <div id="themeBar"></div>
-      <div class="menu-label">Colores del tablero</div>
-      <div id="colorBar"></div>
-      <div class="menu-label">Piezas</div>
-      <label id="pieceFilter"><input type="checkbox" id="pieceLicFilter">Solo sets de uso comercial</label>
-      <div id="pieceBar"></div>
-      <div id="credits"></div>
+      <button type="button" id="appearanceToggle">
+        <span>Personalizar apariencia</span>
+        <svg class="chev" viewBox="0 0 24 24" width="13" height="13"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M6 9l6 6 6-6"/></svg>
+      </button>
+      <div id="appearanceSection">
+        <div class="menu-label">Tema de la aplicacion</div>
+        <div id="themeBar"></div>
+        <div class="menu-label">Colores del tablero</div>
+        <div id="colorBar"></div>
+        <div class="menu-label">Piezas</div>
+        <label id="pieceFilter"><input type="checkbox" id="pieceLicFilter">Solo sets de uso comercial</label>
+        <div id="pieceBar"></div>
+        <div id="credits"></div>
+      </div>
+     </div>
+    </div>
+    <div id="landingFooter">
+      <button id="landingPlayBtn">
+        <span>Jugar</span>
+        <svg viewBox="0 0 24 24" width="17" height="17"><path fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </button>
     </div>
   </aside>
 </div>
@@ -638,7 +842,7 @@
     if (!PIECE_SETS.some(x => x.id === id)) return;
     pieceSet = id;
     try { localStorage.setItem('ajedrezPiezas', id); } catch (e) {}
-    document.querySelectorAll('#board svg.pc use, .captured-row svg use, #promoBox svg use, #brandPiece use').forEach(u => {
+    document.querySelectorAll('#board svg.pc use, .captured-row svg use, #promoBox svg use, #brandPiece use, #modeBar svg.pc use').forEach(u => {
       const h = u.getAttribute('href');
       u.setAttribute('href', '#' + id + '-' + h.slice(h.lastIndexOf('-') + 1));
     });
@@ -2064,6 +2268,41 @@ function makeWoodAudio(ctx) {
   const appLayout = document.getElementById('appLayout');
   const openSettings = () => { appLayout.classList.add('settings-open'); settingsPanel.classList.add('open'); };
   const closeSettings = () => { appLayout.classList.remove('settings-open'); settingsPanel.classList.remove('open'); };
+
+  // Pantalla de inicio: al cargar la pagina se ven primero las opciones de
+  // juego (reutilizando este mismo panel de ajustes a pantalla completa) en
+  // vez del tablero. dismissLanding() la cierra y revela la partida.
+  const dismissLanding = () => {
+    if (!appLayout.classList.contains('landing')) return;
+    appLayout.classList.remove('landing');
+    closeSettings();
+    const sb = document.getElementById('settingsBody');
+    if (sb) sb.scrollTop = 0;
+  };
+  document.getElementById('landingPlayBtn').onclick = dismissLanding;
+
+  // Secciones secundarias de la landing (tiempo / apariencia): arrancan
+  // colapsadas para que las opciones principales entren en una pantalla
+  // sin scroll, y se despliegan solo si el jugador quiere tocarlas.
+  function wireCollapsible(toggleId, sectionId) {
+    const toggle = document.getElementById(toggleId);
+    const section = document.getElementById(sectionId);
+    if (!toggle || !section) return;
+    toggle.onclick = () => {
+      const show = !section.classList.contains('expanded');
+      section.classList.toggle('expanded', show);
+      toggle.classList.toggle('expanded', show);
+    };
+  }
+  wireCollapsible('timeToggle', 'timeBar');
+  wireCollapsible('appearanceToggle', 'appearanceSection');
+
+  function updateTimeToggleLabel() {
+    const label = document.getElementById('timeToggleLabel');
+    const activeBtn = document.querySelector('#timeBar .diff-btn.active');
+    if (label && activeBtn) label.textContent = activeBtn.textContent.trim();
+  }
+
   document.getElementById('railSettings').onclick = openSettings;
   document.getElementById('scrim').onclick = closeSettings;
   document.addEventListener('keydown', ev => { if (ev.key === 'Escape') closeSettings(); });
@@ -2138,9 +2377,11 @@ function makeWoodAudio(ctx) {
       btn.classList.add('active');
       timeControl = parseInt(btn.dataset.time, 10) * 60;
       timeIncrement = parseInt(btn.dataset.inc, 10) || 0;
+      updateTimeToggleLabel();
       startGame();
     };
   });
+  updateTimeToggleLabel();
 
   function setMode(cpu) {
     if (onlineMode) { teardownOnline(true); onlineMode = false; }
@@ -2164,6 +2405,7 @@ function makeWoodAudio(ctx) {
 
   function startGame() {
     initState();
+    dismissLanding();
     document.getElementById('board').classList.remove('shake');
     document.getElementById('summaryModal').style.display = 'none';
     document.getElementById('reviewBar').style.display = 'none';
@@ -2405,6 +2647,7 @@ function makeWoodAudio(ctx) {
   }
 
   function loadPuzzle(i) {
+    dismissLanding();
     currentPuzzleIdx = Math.max(0, Math.min(PUZZLES.length - 1, i));
     currentPuzzle = PUZZLES[currentPuzzleIdx];
     puzzleSolutionIndex = 0;
@@ -3130,6 +3373,7 @@ function makeWoodAudio(ctx) {
     starterBar.style.display = vsComputer ? 'flex' : 'none';
     document.querySelectorAll('#diffBar .diff-btn').forEach(b => b.classList.toggle('active', b.dataset.level === difficulty));
     document.querySelectorAll('#starterBar .diff-btn').forEach(b => b.classList.toggle('active', b.dataset.color === humanColor));
+    updateTimeToggleLabel();
     document.querySelectorAll('#timeBar .diff-btn').forEach(b => b.classList.toggle('active', parseInt(b.dataset.time, 10) * 60 === timeControl && (parseInt(b.dataset.inc, 10) || 0) === timeIncrement));
 
     document.getElementById('board').classList.remove('shake');
@@ -3166,6 +3410,7 @@ function makeWoodAudio(ctx) {
   if (saved && Array.isArray(saved.board) && !saved.over) {
     showConfirm('Se encontro una partida guardada sin terminar. Deseas continuarla?').then(ok => {
       if (ok) {
+        dismissLanding();
         loadGame(saved);
       } else {
         localStorage.removeItem(SAVE_KEY);
