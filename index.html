@@ -136,32 +136,6 @@
   .puzzle-theme-tag { font-family: var(--f-data); font-size: 10.5px; padding: 2px 7px; border-radius: 999px; background: var(--raised); color: var(--txt-dim); }
   #reviewLabel, #puzzleCounter, #onlineBarStatus { font-family: var(--f-data); font-size: 12px; color: var(--txt-dim); }
 
-  /* ============ MODO APRENDIZAJE: AVISO DE JUGADA ============ */
-  #learnTipsToggle {
-    display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--txt-dim);
-    cursor: pointer; user-select: none; margin: 10px 0 4px; padding: 9px 10px;
-    border: 1px solid var(--line); border-radius: 10px;
-  }
-  #learnTipsToggle input { accent-color: var(--live); width: 15px; height: 15px; margin: 0; flex: 0 0 auto; }
-  #learnTipBar {
-    display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: center;
-    padding: 9px 12px; border: 1px solid color-mix(in srgb, var(--warn) 45%, var(--line)); border-radius: 10px;
-    background: color-mix(in srgb, var(--warn) 10%, var(--surface)); font-size: 12.5px;
-  }
-  #learnTipBar.grade-error { border-color: color-mix(in srgb, var(--alert) 45%, var(--line)); background: color-mix(in srgb, var(--alert) 10%, var(--surface)); }
-  #learnTipBadge {
-    flex: 0 0 auto; font-family: var(--f-data); font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em;
-    padding: 2px 7px; border-radius: 999px; background: color-mix(in srgb, var(--warn) 25%, transparent); color: var(--warn);
-  }
-  #learnTipBar.grade-error #learnTipBadge { background: color-mix(in srgb, var(--alert) 25%, transparent); color: var(--alert); }
-  #learnTipText { color: var(--txt-dim); flex: 1 1 220px; text-align: left; min-width: 160px; }
-  #learnTipShowBtn, #learnTipCloseBtn {
-    font: 500 12px/1 var(--f-body); color: var(--txt-dim); background: none;
-    border: 1px solid var(--line-strong); border-radius: 7px; padding: 7px 10px; cursor: pointer; flex: 0 0 auto;
-  }
-  #learnTipShowBtn:hover, #learnTipCloseBtn:hover { border-color: var(--live); color: var(--txt); }
-  #learnTipCloseBtn { padding: 6px 9px; font-size: 14px; line-height: 1; }
-
   /* ============ PANEL LATERAL ============ */
   #sidePanel { flex: 0 0 270px; border-left: 1px solid var(--line); display: flex; flex-direction: column; min-height: 0; background: var(--surface); }
   #sidePanel h3 { font-family: var(--f-data); font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--txt-faint); font-weight: 500; margin: 0; padding: 14px 16px 8px; }
@@ -501,36 +475,27 @@
   #historyClearBtn { border-color: color-mix(in srgb, var(--alert) 50%, transparent); color: var(--alert); }
   #confirmActions { display: flex; gap: 8px; }
   #confirmMessage { margin: 0; color: var(--txt-dim); }
-  #summaryList, #historyList { font-size: 13px; }
-  .summary-row, .history-row { display: flex; gap: 8px; align-items: center; padding: 7px 0; border-bottom: 1px solid var(--line); }
-  .summary-heading { font-family: var(--f-data); font-size: 10.5px; letter-spacing: .12em; text-transform: uppercase; color: var(--txt-faint); padding-top: 12px; }
-  .summary-clickable { cursor: pointer; }
-  .summary-clickable:hover { background: var(--raised); }
-  .summary-arrow, .summary-replay-btn { font-size: 11px; color: var(--txt-faint); }
-  .summary-replay-btn { border: 1px solid var(--line); border-radius: 6px; background: none; padding: 4px 8px; cursor: pointer; color: var(--txt-dim); }
+  #historyList { font-size: 13px; }
+  .history-row { display: flex; gap: 8px; align-items: center; padding: 7px 0; border-bottom: 1px solid var(--line); }
   /* ---- resultado de la partida ---- */
   .res-eyebrow { font-family: var(--f-data); font-size: 10px; letter-spacing: .14em; text-transform: uppercase; color: var(--txt-faint); margin-bottom: 6px; }
   #summaryBox #summaryTitle { font-family: var(--f-display); font-weight: 800; font-size: 27px; line-height: 1.15; margin: 0 0 9px; letter-spacing: -.02em; }
   #summaryBox.win #summaryTitle { color: var(--live); }
   #summaryBox.loss #summaryTitle { color: var(--alert); }
   #summaryWhy { margin: 0 0 15px; color: var(--txt-dim); font-size: 13.5px; line-height: 1.55; }
-  #summaryStats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-  #summaryStats > div { border: 1px solid var(--line); border-radius: 10px; padding: 9px 10px; }
-  #summaryStats b { display: block; font-family: var(--f-data); font-size: 18px; font-weight: 700; line-height: 1.3; }
-  #summaryStats span { font-size: 10.5px; color: var(--txt-faint); }
-
-  /* ---- grafica de ventaja ---- */
-  .eval-bar-wrap { margin: 16px 0 4px; }
-  .eb-head { display: flex; justify-content: space-between; font-family: var(--f-data); font-size: 9.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--txt-faint); margin-bottom: 5px; }
-  /* Las barras usan los colores reales del tablero: claro = blancas, oscuro = negras.
-     Asi el grafico significa lo mismo en cualquier tema y con cualquier tablero. */
-  .eval-bar-track { display: flex; align-items: stretch; gap: 1px; height: 66px; position: relative; padding: 0 5px; border-radius: 9px; overflow: hidden; background: rgba(124,136,148,.26); }
-  .eval-bar-track::before { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 1px; background: rgba(124,136,148,.55); }
-  .eb-col { position: relative; flex: 1 1 0; min-width: 1px; }
-  .eb-col i { position: absolute; left: 0; right: 0; border-radius: 1px; min-height: 2px; }
-  .eb-w { background: var(--light-sq); }
-  .eb-b { background: var(--dark-sq); }
-  .eb-head b { font-weight: 500; }
+  #summaryColorNote { margin: -8px 0 15px; color: var(--txt-faint); font-size: 12px; }
+  #summaryActions { display: flex; flex-direction: column; gap: 10px; }
+  #summaryRematchBtn {
+    width: 100%; padding: 14px; border-radius: 12px; border: 1px solid var(--live);
+    background: var(--live); color: var(--live-on); font: 700 14px/1 var(--f-body); cursor: pointer;
+    transition: transform .15s, filter .15s;
+  }
+  #summaryRematchBtn:hover { filter: brightness(1.05); transform: translateY(-1px); }
+  #summaryReviewBtn {
+    width: 100%; padding: 13px; border-radius: 12px; border: 1px solid var(--line-strong);
+    background: none; color: var(--txt); font: 600 14px/1 var(--f-body); cursor: pointer;
+  }
+  #summaryReviewBtn:hover { border-color: var(--live); color: var(--live); }
   .eval-bar-seg { height: 100%; }
   .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 8px; margin-bottom: 14px; }
   .stats-cell { border: 1px solid var(--line); border-radius: 10px; padding: 10px; text-align: center; }
@@ -644,13 +609,6 @@
       </button>
     </div>
 
-    <div id="learnTipBar" style="display:none;">
-      <span id="learnTipBadge"></span>
-      <span id="learnTipText"></span>
-      <button id="learnTipShowBtn" type="button">Ver la mejor jugada</button>
-      <button id="learnTipCloseBtn" type="button" aria-label="Cerrar aviso">&times;</button>
-    </div>
-
     <div id="gameArea">
       <div id="boardCol">
         <div class="pstrip" id="pstripTop">
@@ -758,11 +716,6 @@
           <span class="mb-desc">Movimientos, reglas y aperturas, explicadas paso a paso</span>
         </button>
       </div>
-
-      <label id="learnTipsToggle">
-        <input type="checkbox" id="learnTipsCheckbox">
-        <span>Avisarme si juego una jugada floja</span>
-      </label>
 
       <div id="learnCategoryBar" style="display:none;">
         <button class="diff-btn active" data-cat="moves">Como mueve cada pieza</button>
@@ -879,9 +832,11 @@
     <div class="res-eyebrow">Fin de la partida</div>
     <h3 id="summaryTitle">Resumen de la partida</h3>
     <p id="summaryWhy"></p>
-    <div id="summaryStats"></div>
-    <div id="summaryEval" class="eval-bar-wrap"></div>
-    <div id="summaryList"></div>
+    <p id="summaryColorNote" style="display:none;"></p>
+    <div id="summaryActions">
+      <button id="summaryRematchBtn" type="button">Volver a jugar</button>
+      <button id="summaryReviewBtn" type="button">Revisar la partida</button>
+    </div>
     <button id="summaryClose">Cerrar</button>
   </div>
 </div>
@@ -948,9 +903,6 @@
   let positionCounts = {};
   let undoStack = [];
   let soundMuted = false;
-  let learnTipsEnabled = false;
-  try { learnTipsEnabled = localStorage.getItem('ajedrezLearnTips') === '1'; } catch (e) {}
-  let lastLearnTipSuggestion = null;
   let boardTheme = 'petroleo';
   let hintMove = null;
   let gameResult = null;
@@ -1746,90 +1698,42 @@
   function showGameSummary() {
     const modal = document.getElementById('summaryModal');
     const box = document.getElementById('summaryBox');
-    const list = document.getElementById('summaryList');
-    list.innerHTML = '';
 
     const rc = resultCopy();
     box.className = rc.tone;
     document.getElementById('summaryTitle').textContent = rc.title;
     document.getElementById('summaryWhy').textContent = rc.why;
 
-    // material final sobre el tablero (sin contar reyes)
-    let mw = 0, mb = 0;
-    for (let i = 0; i < 64; i++) {
-      const pz = board[i];
-      if (!pz || type(pz) === 'K') continue;
-      const v = PIECE_VALUE[type(pz)] || 0;
-      if (color(pz) === 'w') mw += v; else mb += v;
-    }
-    const md = (mw - mb) / 100;
-    const mdTxt = md === 0 ? 'Igualado' : (md > 0 ? 'Blancas +' + md : 'Negras +' + Math.abs(md));
-    const revisar = vsComputer ? [humanColor] : ['w', 'b'];
-    const fallos = plyHistory.filter(e => revisar.indexOf(e.color) >= 0 && e.grade &&
-      (e.grade.cls === 'grade-dudosa' || e.grade.cls === 'grade-error')).length;
-
-    document.getElementById('summaryStats').innerHTML =
-      '<div><b>' + Math.ceil(plyHistory.length / 2) + '</b><span>jugadas</span></div>' +
-      '<div><b>' + mdTxt + '</b><span>material final</span></div>' +
-      '<div><b>' + fallos + '</b><span>' + (vsComputer ? 'fallos tuyos' : 'fallos en total') + '</span></div>';
-
-    const evalEl = document.getElementById('summaryEval');
-    const evals = plyHistory.filter(e => typeof e.evalAfter === 'number');
-    if (evals.length > 1) {
-      const maxAbs = Math.max(200, ...evals.map(e => Math.abs(e.evalAfter)));
-      const segs = evals.map(e => {
-        const h = Math.max(1.5, Math.min(100, Math.abs(e.evalAfter) / maxAbs * 100) / 2);
-        const blancas = e.evalAfter >= 0;
-        const pos = blancas ? 'top:' + (50 - h) + '%' : 'top:50%';
-        return '<span class="eb-col"><i class="' + (blancas ? 'eb-w' : 'eb-b') + '" style="' + pos +
-               ';height:' + h + '%" title="Jugada ' + (e.ply + 1) + '"></i></span>';
-      }).join('');
-      evalEl.innerHTML = '<div class="eb-head"><span>&uarr; Van ganando blancas</span>' +
-        '<span>Van ganando negras &darr;</span></div>' +
-        '<div class="eval-bar-track">' + segs + '</div>';
+    // Revancha: solo tiene sentido cuando la partida es local (2 jugadores o
+    // vs computadora). En linea requeriria coordinar con el otro navegador,
+    // asi que ahi no se ofrece.
+    const rematchBtn = document.getElementById('summaryRematchBtn');
+    const colorNote = document.getElementById('summaryColorNote');
+    const canRematch = !onlineMode;
+    rematchBtn.style.display = canRematch ? '' : 'none';
+    if (canRematch && vsComputer) {
+      const nextColor = opp(humanColor);
+      colorNote.textContent = 'Jugaras con ' + (nextColor === 'w' ? 'blancas' : 'negras') + '.';
+      colorNote.style.display = '';
     } else {
-      evalEl.innerHTML = '';
+      colorNote.style.display = 'none';
     }
 
-    const sides = vsComputer ? [humanColor] : ['w', 'b'];
-    let anyMistakes = false;
-
-    sides.forEach(side => {
-      const mistakes = plyHistory.filter(e => e.color === side && e.grade &&
-        (e.grade.cls === 'grade-dudosa' || e.grade.cls === 'grade-error'));
-      if (mistakes.length) {
-        anyMistakes = true;
-        const heading = document.createElement('div');
-        heading.className = 'summary-heading';
-        heading.textContent = (vsComputer ? 'Tus jugadas para revisar' : (side === 'w' ? 'Errores de blancas' : 'Errores de negras'));
-        list.appendChild(heading);
-        mistakes.forEach(e => {
-          const row = document.createElement('div');
-          row.className = 'summary-row summary-clickable';
-          row.innerHTML = '<span class="grade-tag ' + e.grade.cls + '">' + e.grade.label + '</span> Jugada ' + (e.ply + 1) + ': ' + e.notation +
-            (e.grade.suggestion ? ' <span class="summary-arrow">&rarr; mejor: ' + e.grade.suggestion + '</span>' : '');
-          row.onclick = () => openReview(e.ply);
-          list.appendChild(row);
-        });
-      }
-    });
-
-    if (!anyMistakes) {
-      const ok = document.createElement('div');
-      ok.textContent = 'Sin errores relevantes. Buena partida.';
-      list.appendChild(ok);
-    }
-
-    if (plyHistory.length) {
-      const replayBtn = document.createElement('button');
-      replayBtn.className = 'summary-replay-btn';
-      replayBtn.textContent = 'Ver la partida completa, jugada por jugada';
-      replayBtn.onclick = () => openReview(0);
-      list.appendChild(replayBtn);
-    }
+    document.getElementById('summaryReviewBtn').style.display = plyHistory.length ? '' : 'none';
 
     modal.style.display = 'flex';
   }
+
+  document.getElementById('summaryRematchBtn').onclick = () => {
+    document.getElementById('summaryModal').style.display = 'none';
+    if (vsComputer) {
+      humanColor = opp(humanColor);
+      cpuColor = opp(humanColor);
+      document.querySelectorAll('#starterBar .diff-btn').forEach(b => b.classList.toggle('active', b.dataset.color === humanColor));
+    }
+    startGame();
+  };
+  document.getElementById('summaryReviewBtn').onclick = () => openReview(0);
 
   function openReview(idx) {
     document.getElementById('summaryModal').style.display = 'none';
@@ -2289,6 +2193,17 @@ function makeWoodAudio(ctx) {
     render();
     justMoved = false;
 
+    // Se guarda aca, justo despues de updateCheckAndEndState(), si ESTA
+    // jugada es la que termino la partida. "over" es una bandera global que
+    // sigue en true despues de que la partida termino, asi que si se la
+    // volviera a leer mas abajo -- dentro del .then() async de la
+    // calificacion -- cualquier jugada anterior cuya calificacion tarde en
+    // resolver (llegan en cualquier orden) la encontraria en true tambien, y
+    // volveria a disparar el resumen con gameResult ya vacio (lo limpia
+    // recordFinishedGame en el primer disparo), dejando el cuadro final en
+    // blanco. Guardando el valor puntual de esta jugada se evita esa carrera.
+    const justEnded = over;
+
     if (puzzleMode) {
       handlePuzzleMove(mv, promoPiece, moverColor);
       return;
@@ -2305,14 +2220,9 @@ function makeWoodAudio(ctx) {
       if (moverColor === 'w') moveRow.whiteGrade = grade; else moveRow.blackGrade = grade;
       renderMoveList();
       if (reviewIndex === plyEntry.ply) { updateReviewLabel(); render(); }
-      hideLearnTip();
-      if (learnTipsEnabled && !puzzleMode && (grade.cls === 'grade-dudosa' || grade.cls === 'grade-error')) {
-        const isLocalHumanMove = vsComputer ? moverColor === humanColor : (onlineMode ? moverColor === onlineColor : true);
-        if (isLocalHumanMove) showLearnTip(grade);
-      }
-      if (over) { showGameSummary(); recordFinishedGame(); }
+      if (justEnded) { showGameSummary(); recordFinishedGame(); }
     }).catch(() => {
-      if (over) { showGameSummary(); recordFinishedGame(); }
+      if (justEnded) { showGameSummary(); recordFinishedGame(); }
     });
 
     if (isFirstMove && timeControl && !clockInterval) {
@@ -2547,7 +2457,6 @@ function makeWoodAudio(ctx) {
     document.getElementById('board').classList.remove('shake');
     document.getElementById('summaryModal').style.display = 'none';
     document.getElementById('reviewBar').style.display = 'none';
-    hideLearnTip();
     boardFlipped = vsComputer && humanColor === 'b';
     clockWhite = timeControl;
     clockBlack = timeControl;
@@ -2766,9 +2675,6 @@ function makeWoodAudio(ctx) {
   //  - "rules" / "openings": secuencias de posiciones (FEN) ya jugadas, con
   //    un texto que explica cada paso. Son demostrativas (el tablero no
   //    responde a clics); se recorren con Anterior/Siguiente.
-  // El aviso de "jugada floja" (casilla de arriba en el modo normal) ya
-  // explica, durante cualquier partida real -- incluidas las aperturas --
-  // por que una jugada fue un error y cual hubiera sido mejor.
   // =========================================================================
   function sq(name) { return (8 - parseInt(name[1], 10)) * 8 + (name.charCodeAt(0) - 97); }
 
@@ -3053,7 +2959,6 @@ function makeWoodAudio(ctx) {
     }
     document.getElementById('summaryModal').style.display = 'none';
     document.getElementById('reviewBar').style.display = 'none';
-    hideLearnTip();
     document.getElementById('learnBar').style.display = 'flex';
     renderCoords();
     render();
@@ -3858,31 +3763,6 @@ function makeWoodAudio(ctx) {
     pieceBar.appendChild(b);
   });
   document.getElementById('pieceLicFilter').onchange = e => pieceBar.classList.toggle('only-ok', e.target.checked);
-
-  // ---- Modo aprendizaje: aviso cuando una jugada propia es dudosa/error ----
-  const learnTipsCheckbox = document.getElementById('learnTipsCheckbox');
-  learnTipsCheckbox.checked = learnTipsEnabled;
-  learnTipsCheckbox.onchange = e => {
-    learnTipsEnabled = e.target.checked;
-    try { localStorage.setItem('ajedrezLearnTips', learnTipsEnabled ? '1' : '0'); } catch (err) {}
-    if (!learnTipsEnabled) hideLearnTip();
-  };
-  const learnTipBar = document.getElementById('learnTipBar');
-  function showLearnTip(grade) {
-    if (!grade || !grade.reason || !grade.suggestion) return;
-    lastLearnTipSuggestion = grade.suggestionMove || null;
-    document.getElementById('learnTipBadge').textContent = grade.label;
-    document.getElementById('learnTipText').textContent = grade.reason.text + ' La mejor jugada era ' + grade.suggestion + '.';
-    learnTipBar.classList.toggle('grade-error', grade.cls === 'grade-error');
-    learnTipBar.style.display = 'flex';
-  }
-  function hideLearnTip() { learnTipBar.style.display = 'none'; }
-  document.getElementById('learnTipCloseBtn').onclick = hideLearnTip;
-  document.getElementById('learnTipShowBtn').onclick = () => {
-    if (!lastLearnTipSuggestion) return;
-    hintMove = lastLearnTipSuggestion;
-    render();
-  };
 
   const colorBar = document.getElementById('colorBar');
   Object.keys(BOARD_THEMES).forEach(key => {
