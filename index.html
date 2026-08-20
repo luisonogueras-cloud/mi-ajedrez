@@ -121,17 +121,46 @@
 
   /* ============ ESTADO / BARRAS ============ */
   #status { font-size: 14px; font-weight: 500; color: var(--txt-dim); text-align: center; min-height: 21px; }
-  #reviewBar, #puzzleBar, #onlineBar {
+  #reviewBar, #puzzleBar, #onlineBar, #learnBar {
     display: flex; align-items: center; gap: 7px; flex-wrap: wrap; justify-content: center;
     padding: 7px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); font-size: 12.5px;
   }
-  #reviewBar button, #puzzleBar button {
+  #reviewBar button, #puzzleBar button, #learnBar button {
     font: 500 12px/1 var(--f-body); color: var(--txt-dim); background: none;
     border: 1px solid var(--line); border-radius: 7px; padding: 7px 10px; cursor: pointer;
   }
-  #reviewBar button:hover, #puzzleBar button:hover { border-color: var(--line-strong); color: var(--txt); }
+  #reviewBar button:hover, #puzzleBar button:hover, #learnBar button:hover { border-color: var(--line-strong); color: var(--txt); }
+  #reviewBar button:disabled, #puzzleBar button:disabled, #learnBar button:disabled { opacity: .4; cursor: default; }
+  #learnBarTitle { font-weight: 700; color: var(--txt); }
+  #learnBarText { color: var(--txt-dim); flex: 1 1 220px; text-align: left; min-width: 160px; }
   .puzzle-theme-tag { font-family: var(--f-data); font-size: 10.5px; padding: 2px 7px; border-radius: 999px; background: var(--raised); color: var(--txt-dim); }
   #reviewLabel, #puzzleCounter, #onlineBarStatus { font-family: var(--f-data); font-size: 12px; color: var(--txt-dim); }
+
+  /* ============ MODO APRENDIZAJE: AVISO DE JUGADA ============ */
+  #learnTipsToggle {
+    display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--txt-dim);
+    cursor: pointer; user-select: none; margin: 10px 0 4px; padding: 9px 10px;
+    border: 1px solid var(--line); border-radius: 10px;
+  }
+  #learnTipsToggle input { accent-color: var(--live); width: 15px; height: 15px; margin: 0; flex: 0 0 auto; }
+  #learnTipBar {
+    display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: center;
+    padding: 9px 12px; border: 1px solid color-mix(in srgb, var(--warn) 45%, var(--line)); border-radius: 10px;
+    background: color-mix(in srgb, var(--warn) 10%, var(--surface)); font-size: 12.5px;
+  }
+  #learnTipBar.grade-error { border-color: color-mix(in srgb, var(--alert) 45%, var(--line)); background: color-mix(in srgb, var(--alert) 10%, var(--surface)); }
+  #learnTipBadge {
+    flex: 0 0 auto; font-family: var(--f-data); font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em;
+    padding: 2px 7px; border-radius: 999px; background: color-mix(in srgb, var(--warn) 25%, transparent); color: var(--warn);
+  }
+  #learnTipBar.grade-error #learnTipBadge { background: color-mix(in srgb, var(--alert) 25%, transparent); color: var(--alert); }
+  #learnTipText { color: var(--txt-dim); flex: 1 1 220px; text-align: left; min-width: 160px; }
+  #learnTipShowBtn, #learnTipCloseBtn {
+    font: 500 12px/1 var(--f-body); color: var(--txt-dim); background: none;
+    border: 1px solid var(--line-strong); border-radius: 7px; padding: 7px 10px; cursor: pointer; flex: 0 0 auto;
+  }
+  #learnTipShowBtn:hover, #learnTipCloseBtn:hover { border-color: var(--live); color: var(--txt); }
+  #learnTipCloseBtn { padding: 6px 9px; font-size: 14px; line-height: 1; }
 
   /* ============ PANEL LATERAL ============ */
   #sidePanel { flex: 0 0 270px; border-left: 1px solid var(--line); display: flex; flex-direction: column; min-height: 0; background: var(--surface); }
@@ -232,6 +261,21 @@
   .mbb-piece { position: absolute; width: 62%; height: 62%; filter: drop-shadow(0 1px 2px rgba(0,0,0,.45)); }
   .mbb-piece.p1 { left: 1px; bottom: 1px; }
   .mbb-piece.p2 { right: 1px; top: 1px; }
+
+  /* La tarjeta de "Aprender" ocupa las dos columnas y usa un icono simple. */
+  .mode-btn-wide { grid-column: 1 / -1; flex-direction: row; align-items: center; min-height: 0; }
+  .mode-btn-wide .mb-icon-learn {
+    display: flex; align-items: center; justify-content: center;
+    background: color-mix(in srgb, var(--live) 16%, var(--surface)); color: var(--live);
+  }
+  .mode-btn-wide .mb-icon-learn svg { width: 22px; height: 22px; }
+  .mode-btn-wide .mb-title { margin-right: 4px; }
+  .mode-btn-wide .mb-desc { margin-top: 0; }
+
+  #learnCategoryBar { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; margin-top: 8px; }
+  #learnCategoryBar .diff-btn { font-size: 11px; padding: 9px 5px; }
+  #learnLessonList { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 6px; }
+  #learnLessonList .diff-btn { text-align: left; }
 
   #colorBar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
   .color-btn { display: flex; height: 34px; border-radius: 8px; overflow: hidden; border: 1px solid var(--line); background: none; cursor: pointer; padding: 0; }
@@ -376,6 +420,7 @@
     #appLayout.landing #appearanceSection #themeBar { grid-template-columns: repeat(4, 1fr); }
     #appLayout.landing #appearanceSection #colorBar { grid-template-columns: repeat(6, 1fr); }
     #appLayout.landing #appearanceSection #pieceBar { grid-template-columns: repeat(3, 1fr); }
+    #appLayout.landing #learnLessonList { grid-template-columns: repeat(3, 1fr); }
   }
   @media (min-width: 920px) {
     #appLayout.landing #settingsBodyInner,
@@ -584,12 +629,26 @@
       <button id="puzzleNextBtn" title="Siguiente problema">Siguiente &rarr;</button>
     </div>
 
+    <div id="learnBar" style="display:none;">
+      <span id="learnBarTitle"></span>
+      <span id="learnBarText"></span>
+      <button id="learnPrevBtn" title="Anterior">&larr; Anterior</button>
+      <button id="learnNextBtn" title="Siguiente">Siguiente &rarr;</button>
+    </div>
+
     <div id="onlineBar" style="display:none;">
       <span id="onlineBarStatus"></span>
       <button id="onlineChatToggle" type="button" title="Abrir el chat">
         <span>💬 Chat</span>
         <span id="onlineChatBadge" class="chat-badge" style="display:none;"></span>
       </button>
+    </div>
+
+    <div id="learnTipBar" style="display:none;">
+      <span id="learnTipBadge"></span>
+      <span id="learnTipText"></span>
+      <button id="learnTipShowBtn" type="button">Ver la mejor jugada</button>
+      <button id="learnTipCloseBtn" type="button" aria-label="Cerrar aviso">&times;</button>
     </div>
 
     <div id="gameArea">
@@ -691,7 +750,26 @@
           <span class="mb-title">Jugar en linea</span>
           <span class="mb-desc">Con un amigo</span>
         </button>
+        <button class="mode-btn mode-btn-wide" id="modeLearn">
+          <span class="mb-icon mb-icon-learn">
+            <svg viewBox="0 0 24 24"><use href="#i-bulb"/></svg>
+          </span>
+          <span class="mb-title">Aprender</span>
+          <span class="mb-desc">Movimientos, reglas y aperturas, explicadas paso a paso</span>
+        </button>
       </div>
+
+      <label id="learnTipsToggle">
+        <input type="checkbox" id="learnTipsCheckbox">
+        <span>Avisarme si juego una jugada floja</span>
+      </label>
+
+      <div id="learnCategoryBar" style="display:none;">
+        <button class="diff-btn active" data-cat="moves">Como mueve cada pieza</button>
+        <button class="diff-btn" data-cat="rules">Reglas especiales</button>
+        <button class="diff-btn" data-cat="openings">Aperturas</button>
+      </div>
+      <div id="learnLessonList" style="display:none;"></div>
 
       <div id="diffBar" style="display:none;">
         <button class="diff-btn" data-level="facil">Facil</button>
@@ -870,12 +948,20 @@
   let positionCounts = {};
   let undoStack = [];
   let soundMuted = false;
+  let learnTipsEnabled = false;
+  try { learnTipsEnabled = localStorage.getItem('ajedrezLearnTips') === '1'; } catch (e) {}
+  let lastLearnTipSuggestion = null;
   let boardTheme = 'petroleo';
   let hintMove = null;
   let gameResult = null;
   let onlineMode = false, onlineConnected = false, onlineColor = 'w', onlineRoomCode = '';
   let onlinePeer = null, onlineConn = null;
   let onlineChatOpen = false, onlineChatUnread = 0;
+  let learnMode = false;
+  let learnCategory = 'moves';
+  let learnLessonIdx = 0;
+  let learnStepIdx = 0;
+  let learnMoveDone = false;
   let puzzleMode = false;
   let currentPuzzleIdx = 0;
   let currentPuzzle = null;
@@ -1021,6 +1107,26 @@
     "}",
     "function squareName(i) { const [r,c] = rc(i); return FILES[c] + (8-r); }",
     "const SAN_ES = { K:'R', Q:'D', R:'T', B:'A', N:'C', P:'' };",
+    "function pieceNameEs(t) { return ({P:'peon',N:'caballo',B:'alfil',R:'torre',Q:'dama',K:'rey'})[t] || 'pieza'; }",
+    "function explainGrade(beforeState, mv, bestMv, moverColor, promoPiece) {",
+    "  if (!bestMv) return null;",
+    "  const afterPlayed = applyMove(beforeState, mv, promoPiece || 'Q');",
+    "  const afterBest = applyMove(beforeState, bestMv, 'Q');",
+    "  const pieceMoved = beforeState.board[mv.from];",
+    "  const bestCaptured = beforeState.board[bestMv.to];",
+    "  if (bestMv.capture && bestCaptured && bestMv.to !== mv.to) {",
+    "    return { code: 'captura', text: 'Dejaste pasar la oportunidad de capturar el ' + pieceNameEs(type(bestCaptured)) + ' en ' + squareName(bestMv.to) + '.' };",
+    "  }",
+    "  if (isSquareAttacked(afterPlayed.board, mv.to, opp(moverColor)) && !isSquareAttacked(afterPlayed.board, mv.to, moverColor)) {",
+    "    return { code: 'colgada', text: 'Esa jugada deja tu ' + pieceNameEs(type(pieceMoved)) + ' en ' + squareName(mv.to) + ' sin proteccion: tu rival puede capturarla gratis.' };",
+    "  }",
+    "  const bestGivesCheck = isSquareAttacked(afterBest.board, findKing(afterBest.board, opp(moverColor)), moverColor);",
+    "  const playedGivesCheck = isSquareAttacked(afterPlayed.board, findKing(afterPlayed.board, opp(moverColor)), moverColor);",
+    "  if (bestGivesCheck && !playedGivesCheck) {",
+    "    return { code: 'jaque', text: 'Ahi habia una jugada con jaque que no aprovechaste.' };",
+    "  }",
+    "  return { code: 'generico', text: 'Habia una jugada que conseguia mas ventaja.' };",
+    "}",
     "function notateMove(piece, mv, isCapture, suffix, promoPiece) { if (mv.castle === 'K') return 'O-O' + suffix; if (mv.castle === 'Q') return 'O-O-O' + suffix; const symbol = SAN_ES[type(piece)]; const promoStr = mv.promo ? '=' + (SAN_ES[promoPiece || 'Q'] || 'D') : ''; return symbol + squareName(mv.from) + (isCapture ? 'x' : '-') + squareName(mv.to) + promoStr + suffix; }",
     "function chooseCpuMove(state, difficulty, cpuColor) {",
     "  const moves = allLegalMovesForState(state, cpuColor); if (moves.length === 0) return null;",
@@ -1042,7 +1148,7 @@
     "  else if (loss < 30) result = { label: 'Buena', cls: 'grade-buena' };",
     "  else if (loss < 100) result = { label: 'Dudosa', cls: 'grade-dudosa' };",
     "  else result = { label: 'Error', cls: 'grade-error' };",
-    "  if ((result.cls === 'grade-dudosa' || result.cls === 'grade-error') && bestMv) { const bestPiece = beforeState.board[bestMv.from]; result.suggestion = notateMove(bestPiece, bestMv, !!bestMv.capture, '', 'Q'); result.suggestionMove = { from: bestMv.from, to: bestMv.to }; }",
+    "  if ((result.cls === 'grade-dudosa' || result.cls === 'grade-error') && bestMv) { const bestPiece = beforeState.board[bestMv.from]; result.suggestion = notateMove(bestPiece, bestMv, !!bestMv.capture, '', 'Q'); result.suggestionMove = { from: bestMv.from, to: bestMv.to }; result.reason = explainGrade(beforeState, mv, bestMv, moverColor, promoPiece); }",
     "  return result;",
     "}",
     "function findBestMove(state, col, depthOverride) {",
@@ -1937,6 +2043,7 @@
   }
 
   function onSquareClick(i) {
+    if (learnMode) { handleLearnClick(i); return; }
     if (over) return;
     if (vsComputer && turn === cpuColor) return;
     if (onlineMode && (!onlineConnected || turn !== onlineColor)) return;
@@ -2198,6 +2305,11 @@ function makeWoodAudio(ctx) {
       if (moverColor === 'w') moveRow.whiteGrade = grade; else moveRow.blackGrade = grade;
       renderMoveList();
       if (reviewIndex === plyEntry.ply) { updateReviewLabel(); render(); }
+      hideLearnTip();
+      if (learnTipsEnabled && !puzzleMode && (grade.cls === 'grade-dudosa' || grade.cls === 'grade-error')) {
+        const isLocalHumanMove = vsComputer ? moverColor === humanColor : (onlineMode ? moverColor === onlineColor : true);
+        if (isLocalHumanMove) showLearnTip(grade);
+      }
       if (over) { showGameSummary(); recordFinishedGame(); }
     }).catch(() => {
       if (over) { showGameSummary(); recordFinishedGame(); }
@@ -2259,6 +2371,7 @@ function makeWoodAudio(ctx) {
   const modeCpuBtn = document.getElementById('modeCpu');
   const modePuzzleBtn = document.getElementById('modePuzzle');
   const modeOnlineBtn = document.getElementById('modeOnline');
+  const modeLearnBtn = document.getElementById('modeLearn');
   const puzzleBar = document.getElementById('puzzleBar');
   const diffBar = document.getElementById('diffBar');
   const starterBar = document.getElementById('starterBar');
@@ -2273,13 +2386,16 @@ function makeWoodAudio(ctx) {
   // juego (reutilizando este mismo panel de ajustes a pantalla completa) en
   // vez del tablero. dismissLanding() la cierra y revela la partida.
   const dismissLanding = () => {
-    if (!appLayout.classList.contains('landing')) return;
+    if (!appLayout.classList.contains('landing')) return false;
     appLayout.classList.remove('landing');
     closeSettings();
     const sb = document.getElementById('settingsBody');
     if (sb) sb.scrollTop = 0;
+    return true;
   };
-  document.getElementById('landingPlayBtn').onclick = dismissLanding;
+  document.getElementById('landingPlayBtn').onclick = () => {
+    if (dismissLanding()) maybeStartCpuTurn(); // recien ahora, si corresponde, arranca la maquina su primera jugada
+  };
 
   // Secciones secundarias de la landing (tiempo / apariencia): arrancan
   // colapsadas para que las opciones principales entren en una pantalla
@@ -2333,6 +2449,10 @@ function makeWoodAudio(ctx) {
       document.getElementById('settingsSummary').textContent = 'Resolver problemas';
       return;
     }
+    if (learnMode) {
+      document.getElementById('settingsSummary').textContent = 'Aprender';
+      return;
+    }
     const parts = [];
     parts.push(vsComputer ? 'Vs computadora' : '2 jugadores');
     if (vsComputer) {
@@ -2351,6 +2471,24 @@ function makeWoodAudio(ctx) {
   mode2pBtn.onclick = async () => { if (await confirmLeaveOnline()) setMode(false); };
   modeCpuBtn.onclick = async () => { if (await confirmLeaveOnline()) setMode(true); };
   modePuzzleBtn.onclick = async () => { if (await confirmLeaveOnline()) enterPuzzleMode(); };
+  modeLearnBtn.onclick = async () => { if (await confirmLeaveOnline()) enterLearnMode(); };
+
+  document.querySelectorAll('#learnCategoryBar .diff-btn').forEach(btn => {
+    btn.onclick = () => setLearnCategory(btn.dataset.cat);
+  });
+  document.getElementById('learnPrevBtn').onclick = () => {
+    if (learnCategory === 'openings') { startLearnLesson('openings', learnLessonIdx); return; }
+    learnGoStep(-1);
+  };
+  document.getElementById('learnNextBtn').onclick = () => {
+    if (learnCategory === 'openings') {
+      const lesson = LEARN_OPENING_LESSONS[learnLessonIdx];
+      if (learnOpeningPlyIdx >= lesson.moves.length) { startLearnLesson('openings', learnLessonIdx + 1); }
+      else if (learnOpeningWaitingForUser) { openingApplyPly(); }
+      return;
+    }
+    learnGoStep(1);
+  };
 
   document.querySelectorAll('#diffBar .diff-btn').forEach(btn => {
     btn.onclick = () => {
@@ -2385,6 +2523,7 @@ function makeWoodAudio(ctx) {
 
   function setMode(cpu) {
     if (onlineMode) { teardownOnline(true); onlineMode = false; }
+    exitLearnMode();
     puzzleMode = false;
     vsComputer = cpu;
     mode2pBtn.classList.toggle('active', !cpu);
@@ -2405,10 +2544,10 @@ function makeWoodAudio(ctx) {
 
   function startGame() {
     initState();
-    dismissLanding();
     document.getElementById('board').classList.remove('shake');
     document.getElementById('summaryModal').style.display = 'none';
     document.getElementById('reviewBar').style.display = 'none';
+    hideLearnTip();
     boardFlipped = vsComputer && humanColor === 'b';
     clockWhite = timeControl;
     clockBlack = timeControl;
@@ -2422,7 +2561,20 @@ function makeWoodAudio(ctx) {
     updateClocksDisplay();
     updateSettingsSummary();
     saveGame();
-    if (vsComputer && cpuColor === 'w') {
+    maybeStartCpuTurn();
+  }
+
+  // startGame() se llama de entrada con cada click en modo/dificultad/color/
+  // tiempo, incluso mientras el jugador todavia esta mirando la pantalla de
+  // inicio (para que el resumen de ajustes quede al dia). Si ademas arrancara
+  // la jugada de la maquina ahi mismo, la partida "empezaria a jugarse" antes
+  // de apretar el boton Jugar. Por eso la jugada de la maquina se retiene
+  // hasta que ya se este viendo el tablero: en una partida en curso (el menu
+  // de ajustes se reabrio con el engranaje) se dispara al toque; en la
+  // pantalla de inicio, dismissLanding() la dispara al apretar Jugar.
+  function maybeStartCpuTurn() {
+    if (appLayout.classList.contains('landing')) return;
+    if (vsComputer && cpuColor === 'w' && !over) {
       statusText('Pensando...');
       setTimeout(cpuMove, 400);
     }
@@ -2575,7 +2727,14 @@ function makeWoodAudio(ctx) {
   }
 
   function initStateFromFEN(fen) {
-    const parsed = parseFEN(fen);
+    applyParsedState(parseFEN(fen));
+  }
+
+  // Igual que initStateFromFEN, pero a partir de un objeto {board,turn,castling,epTarget}
+  // ya armado (lo usan las lecciones de aperturas, que arman la posicion jugada a
+  // jugada con el mismo generador de jugadas legales de la partida real, en vez
+  // de tener el FEN de cada paso escrito a mano).
+  function applyParsedState(parsed) {
     board = parsed.board;
     turn = parsed.turn;
     castling = parsed.castling;
@@ -2596,6 +2755,492 @@ function makeWoodAudio(ctx) {
     const kIdx = findKing(board, turn);
     kingInCheckSq = isSquareAttacked(board, kIdx, opp(turn)) ? kIdx : null;
     registerPosition();
+  }
+
+  // =========================================================================
+  // Modo "Aprender": lecciones para quien recien empieza. Tres categorias:
+  //  - "moves": una posicion con una sola pieza; hay que moverla a cualquier
+  //    casilla legal para ver como se desplaza (usa el mismo generador de
+  //    jugadas legales que la partida real, asi que la demostracion siempre
+  //    es correcta).
+  //  - "rules" / "openings": secuencias de posiciones (FEN) ya jugadas, con
+  //    un texto que explica cada paso. Son demostrativas (el tablero no
+  //    responde a clics); se recorren con Anterior/Siguiente.
+  // El aviso de "jugada floja" (casilla de arriba en el modo normal) ya
+  // explica, durante cualquier partida real -- incluidas las aperturas --
+  // por que una jugada fue un error y cual hubiera sido mejor.
+  // =========================================================================
+  function sq(name) { return (8 - parseInt(name[1], 10)) * 8 + (name.charCodeAt(0) - 97); }
+
+  const LEARN_MOVE_LESSONS = [
+    { piece: 'P', title: 'El peon', practice: 'e2',
+      fen: '7k/8/8/8/8/3p1p2/4P3/K7 w - - 0 1',
+      text: 'El peon avanza una casilla (o dos, si todavia no se movio) y solo captura en diagonal. Toca el peon blanco y despues una casilla marcada.' },
+    { piece: 'R', title: 'La torre', practice: 'd4',
+      fen: '7k/8/8/8/3R4/8/8/K7 w - - 0 1',
+      text: 'La torre se mueve en linea recta, por toda su fila o columna, sin limite de casillas.' },
+    { piece: 'B', title: 'El alfil', practice: 'd4',
+      fen: '7k/8/8/8/3B4/8/8/K7 w - - 0 1',
+      text: 'El alfil se mueve en diagonal, sin limite de casillas. Siempre se queda en casillas del mismo color.' },
+    { piece: 'N', title: 'El caballo', practice: 'd4',
+      fen: '7k/8/8/8/3N4/8/8/K7 w - - 0 1',
+      text: 'El caballo se mueve en forma de "L": dos casillas en una direccion y una perpendicular. Es la unica pieza que salta sobre otras.' },
+    { piece: 'Q', title: 'La dama', practice: 'd4',
+      fen: '7k/8/8/8/3Q4/8/8/K7 w - - 0 1',
+      text: 'La dama combina el movimiento de la torre y el alfil: se mueve en cualquier direccion, sin limite de casillas. Es la pieza mas poderosa.' },
+    { piece: 'K', title: 'El rey', practice: 'd4',
+      fen: '7k/8/8/8/3K4/8/8/8 w - - 0 1',
+      text: 'El rey se mueve una sola casilla en cualquier direccion. Hay que protegerlo siempre: si lo dan mate, se pierde la partida.' },
+  ];
+
+  const LEARN_RULE_LESSONS = [
+    { title: 'Jaque', steps: [
+      { fen: 'k7/8/8/8/7R/8/8/6K1 w - - 0 1', lastMove: null,
+        caption: 'El rey negro esta en a8. Las blancas quieren atacarlo con la torre.' },
+      { fen: 'k7/8/8/8/R7/8/8/6K1 b - - 0 1', lastMove: { from: sq('h4'), to: sq('a4') },
+        caption: 'La torre se mueve a la columna "a" y ataca directamente al rey: esto es jaque. El rey tiene que salir del jaque en la jugada siguiente.' },
+    ] },
+    { title: 'Jaque mate', steps: [
+      { fen: '6k1/5ppp/8/8/8/8/5PPP/R5K1 w - - 0 1', lastMove: null,
+        caption: 'El rey negro esta encerrado por sus propios peones. Las blancas pueden dar mate.' },
+      { fen: 'R5k1/5ppp/8/8/8/8/5PPP/6K1 b - - 0 1', lastMove: { from: sq('a1'), to: sq('a8') },
+        caption: 'La torre llega a la fila 8 y da jaque. El rey no tiene ninguna casilla libre para escapar, nada puede bloquear el jaque y la torre no se puede capturar: esto es jaque mate, y termina la partida.' },
+    ] },
+    { title: 'Enroque', steps: [
+      { fen: 'r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1', lastMove: null,
+        caption: 'Si el rey y la torre todavia no se movieron, y no hay piezas entre ellos, el rey puede enrocar.' },
+      { fen: 'r3k2r/8/8/8/8/8/5RK1/8 b kq - 1 1', lastMove: { from: sq('e1'), to: sq('g1') },
+        caption: 'Enroque corto: el rey blanco se mueve de e1 a g1, y la torre salta de h1 a f1. El rey queda mas protegido y la torre entra en juego.' },
+      { fen: '2kr3r/8/8/8/8/8/5RK1/8 w - - 2 2', lastMove: { from: sq('e8'), to: sq('c8') },
+        caption: 'Enroque largo: es igual, pero hacia el otro lado. El rey se mueve de e8 a c8, y la torre de a8 a d8.' },
+    ] },
+    { title: 'Captura al paso', steps: [
+      { fen: '7k/3p4/8/4P3/8/8/8/4K3 b - - 0 1', lastMove: null,
+        caption: 'El peon negro de d7 esta por avanzar dos casillas, quedando al lado del peon blanco de e5.' },
+      { fen: '7k/8/8/3pP3/8/8/8/4K3 w - d6 0 1', lastMove: { from: sq('d7'), to: sq('d5') },
+        caption: 'd7 avanza dos casillas hasta d5. Como acaba de dar ese paso doble, el peon blanco puede capturarlo "al paso", como si solo hubiera avanzado una casilla.' },
+      { fen: '7k/8/3P4/8/8/8/8/4K3 b - - 0 1', lastMove: { from: sq('e5'), to: sq('d6') },
+        caption: 'El peon blanco captura al paso: se mueve a d6 (la casilla que el peon negro salteo) y el peon negro desaparece. Esta captura solo se puede hacer inmediatamente despues del avance doble, nunca mas tarde.' },
+    ] },
+    { title: 'Coronacion', steps: [
+      { fen: '7k/4P3/8/8/8/8/8/4K3 w - - 0 1', lastMove: null,
+        caption: 'El peon blanco llego a e7, a un paso de la ultima fila.' },
+      { fen: '4Q2k/8/8/8/8/8/8/4K3 b - - 0 1', lastMove: { from: sq('e7'), to: sq('e8') },
+        caption: 'Al llegar a la ultima fila, el peon se convierte en la pieza que el jugador elija (normalmente dama, la mas fuerte). Esto se llama coronacion.' },
+    ] },
+  ];
+
+  // Las aperturas se definen como listas de jugadas (no como FEN escritos a
+  // mano): se reproducen sobre el tablero con el mismo generador de jugadas
+  // legales que usa la partida real, asi que la posicion de cada paso queda
+  // garantizada. Ademas se practican de forma activa: el jugador tiene que
+  // encontrar las jugadas del bando que le toca "aprender" (las respuestas
+  // del otro bando se reproducen solas, con su propia explicacion), y si
+  // intenta una jugada legal que no es la de la teoria, se le explica por
+  // que esa otra jugada es la buena antes de dejarlo intentar de nuevo.
+  function computeOpeningPositions(moves) {
+    const startParsed = parseFEN('rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1');
+    let state = { board: startParsed.board, castling: startParsed.castling, epTarget: startParsed.epTarget };
+    let turnColor = 'w';
+    const positions = [{ board: state.board.slice(), turn: turnColor, castling: Object.assign({}, state.castling), epTarget: state.epTarget }];
+    moves.forEach(mc => {
+      const from = sq(mc.from), to = sq(mc.to);
+      const legal = legalMovesForState(state, from);
+      const mv = legal.find(m => m.to === to);
+      if (!mv) { /* jugada mal escrita en los datos de la leccion: se aplica igual, mecanicamente, para no romper la app */ }
+      const res = applyMove(state, mv || { from, to }, mc.promo || 'Q');
+      state = { board: res.board, castling: res.castling, epTarget: res.epTarget };
+      turnColor = opp(turnColor);
+      positions.push({ board: state.board.slice(), turn: turnColor, castling: Object.assign({}, state.castling), epTarget: state.epTarget });
+    });
+    return positions;
+  }
+
+  const LEARN_OPENING_LESSONS = [
+    { title: 'Apertura Italiana', practiceColor: 'w',
+      intro: 'Una de las aperturas mas antiguas: las blancas desarrollan rapido y apuntan al punto mas debil del rival, f7.',
+      moves: [
+        { from: 'e2', to: 'e4', by: 'w', caption: '1.e4: ocupa el centro y abre la diagonal para el alfil y la dama.' },
+        { from: 'e7', to: 'e5', by: 'b', caption: '1...e5: las negras responden igual en el centro, para no quedar en desventaja de espacio.' },
+        { from: 'g1', to: 'f3', by: 'w', caption: '2.Cf3: ataca el peon de e5 y prepara el enroque.' },
+        { from: 'b8', to: 'c6', by: 'b', caption: '2...Cc6: defiende el peon de e5 desarrollando el caballo.' },
+        { from: 'f1', to: 'c4', by: 'w', caption: '3.Ac4: apunta al punto debil f7. Asi arranca la Apertura Italiana.' },
+        { from: 'f8', to: 'c5', by: 'b', caption: '3...Ac5: las negras hacen lo mismo, con la misma idea sobre f2.' },
+        { from: 'c2', to: 'c3', by: 'w', caption: '4.c3: prepara el avance d4 para ganar mas espacio en el centro.' },
+        { from: 'g8', to: 'f6', by: 'b', caption: '4...Cf6: desarrolla el segundo caballo y ataca el peon de e4.' },
+        { from: 'd2', to: 'd3', by: 'w', caption: '5.d3: refuerza e4 de forma solida (variante "Pianissimo").' },
+        { from: 'd7', to: 'd6', by: 'b', caption: '5...d6: las negras hacen lo mismo del otro lado.' },
+        { from: 'e1', to: 'g1', by: 'w', caption: '6.O-O: el rey blanco se enroca y queda seguro.' },
+        { from: 'e8', to: 'g8', by: 'b', caption: '6...O-O: las negras hacen lo mismo. Las dos partes ya desarrollaron sus piezas menores y enrocaron: la apertura termino bien para ambas.' },
+      ] },
+    { title: 'Ruy Lopez (Espanola)', practiceColor: 'w',
+      intro: 'La apertura mas estudiada de la historia: el alfil blanco presiona de entrada al caballo que defiende el centro negro.',
+      moves: [
+        { from: 'e2', to: 'e4', by: 'w', caption: '1.e4: ocupa el centro.' },
+        { from: 'e7', to: 'e5', by: 'b', caption: '1...e5: las negras responden en el centro.' },
+        { from: 'g1', to: 'f3', by: 'w', caption: '2.Cf3: ataca el peon de e5.' },
+        { from: 'b8', to: 'c6', by: 'b', caption: '2...Cc6: lo defiende.' },
+        { from: 'f1', to: 'b5', by: 'w', caption: '3.Ab5: el alfil ataca al caballo que defiende e5. Empieza la Apertura Espanola.' },
+        { from: 'a7', to: 'a6', by: 'b', caption: '3...a6: las negras le preguntan al alfil si piensa quedarse o retirarse (variante Morphy, la mas jugada).' },
+        { from: 'b5', to: 'a4', by: 'w', caption: '4.Aa4: el alfil se retira, pero sigue presionando la diagonal hacia c6.' },
+        { from: 'g8', to: 'f6', by: 'b', caption: '4...Cf6: las negras contraatacan el peon de e4.' },
+        { from: 'e1', to: 'g1', by: 'w', caption: '5.O-O: el rey blanco se enroca (el peon de e4 esta momentaneamente "flojo", pero tomarlo lleva a complicaciones que favorecen a las blancas).' },
+        { from: 'f8', to: 'e7', by: 'b', caption: '5...Ae7: las negras desarrollan el alfil para poder enrocar.' },
+        { from: 'f1', to: 'e1', by: 'w', caption: '6.Te1: la torre se coloca en la columna e para apoyar el peon de e4 en cuanto el alfil se retire.' },
+        { from: 'b7', to: 'b5', by: 'b', caption: '6...b5: las negras empujan al alfil blanco.' },
+        { from: 'a4', to: 'b3', by: 'w', caption: '7.Ab3: el alfil se retira a una diagonal segura, apuntando siempre hacia f7.' },
+        { from: 'd7', to: 'd6', by: 'b', caption: '7...d6: las negras afirman el centro. Esta es la posicion mas estudiada de toda la teoria de aperturas.' },
+      ] },
+    { title: 'Defensa Siciliana', practiceColor: 'b',
+      intro: 'La respuesta mas jugada contra 1.e4 en el ajedrez de elite: en vez de pelear el centro, las negras contraatacan por el flanco de dama.',
+      moves: [
+        { from: 'e2', to: 'e4', by: 'w', caption: '1.e4: las blancas ocupan el centro.' },
+        { from: 'c7', to: 'c5', by: 'b', caption: '1...c5: la Defensa Siciliana. Genera partidas desequilibradas, con chances para los dos bandos.' },
+        { from: 'g1', to: 'f3', by: 'w', caption: '2.Cf3: desarrollo, prepara el avance d4.' },
+        { from: 'd7', to: 'd6', by: 'b', caption: '2...d6: prepara ...Cf6 sin problemas y deja abierta la Variante Najdorf.' },
+        { from: 'd2', to: 'd4', by: 'w', caption: '3.d4: rompe el centro.' },
+        { from: 'c5', to: 'd4', by: 'b', caption: '3...cxd4: las negras capturan el peon central.' },
+        { from: 'f3', to: 'd4', by: 'w', caption: '4.Cxd4: las blancas recapturan con el caballo, ganando espacio en el centro.' },
+        { from: 'g8', to: 'f6', by: 'b', caption: '4...Cf6: ataca el peon de e4.' },
+        { from: 'b1', to: 'c3', by: 'w', caption: '5.Cc3: defiende e4 y desarrolla.' },
+        { from: 'a7', to: 'a6', by: 'b', caption: '5...a6: la Variante Najdorf, una de las lineas mas jugadas y analizadas de toda la historia del ajedrez: prepara ...e5 sin permitir que un caballo blanco moleste en b5.' },
+      ] },
+    { title: 'Gambito de Dama', practiceColor: 'w',
+      intro: 'Las blancas ofrecen un peon para desviar al peon negro del centro. Rara vez se juega para ganarlo: la idea es el control central.',
+      moves: [
+        { from: 'd2', to: 'd4', by: 'w', caption: '1.d4: ocupa el centro con el peon de dama, una alternativa solida a 1.e4.' },
+        { from: 'd7', to: 'd5', by: 'b', caption: '1...d5: las negras responden simetricamente.' },
+        { from: 'c2', to: 'c4', by: 'w', caption: '2.c4: el Gambito de Dama. Se ofrece el peon "c" para desviar al peon de d5 y controlar mejor el centro.' },
+        { from: 'e7', to: 'e6', by: 'b', caption: '2...e6: las negras declinan el gambito y refuerzan d5 (Gambito de Dama Rehusado).' },
+        { from: 'b1', to: 'c3', by: 'w', caption: '3.Cc3: desarrollo, apoya el centro.' },
+        { from: 'g8', to: 'f6', by: 'b', caption: '3...Cf6: desarrollo.' },
+        { from: 'c1', to: 'g5', by: 'w', caption: '4.Ag5: clava el caballo de f6 contra la dama negra.' },
+        { from: 'f8', to: 'e7', by: 'b', caption: '4...Ae7: las negras rompen la clavada.' },
+        { from: 'e2', to: 'e3', by: 'w', caption: '5.e3: libera al alfil de f1 y refuerza el centro.' },
+        { from: 'e8', to: 'g8', by: 'b', caption: '5...O-O: las negras enrocan, terminando de desarrollar el flanco de rey.' },
+      ] },
+    { title: 'Defensa Francesa', practiceColor: 'b',
+      intro: 'Las negras construyen una cadena de peones solida (e6-d5) a cambio de un alfil que queda encerrado un buen rato.',
+      moves: [
+        { from: 'e2', to: 'e4', by: 'w', caption: '1.e4: las blancas ocupan el centro.' },
+        { from: 'e7', to: 'e6', by: 'b', caption: '1...e6: la Defensa Francesa: prepara ...d5 apoyando el centro antes de avanzarlo.' },
+        { from: 'd2', to: 'd4', by: 'w', caption: '2.d4: las blancas ocupan mas centro todavia.' },
+        { from: 'd7', to: 'd5', by: 'b', caption: '2...d5: ahora si, las negras golpean en el centro, ya apoyadas por el peon de e6.' },
+        { from: 'b1', to: 'c3', by: 'w', caption: '3.Cc3: defiende el peon de e4 (Variante Clasica).' },
+        { from: 'g8', to: 'f6', by: 'b', caption: '3...Cf6: las negras presionan e4 otra vez, desarrollando.' },
+        { from: 'c1', to: 'g5', by: 'w', caption: '4.Ag5: clava el caballo, ganando tiempo antes de resolver la tension central.' },
+        { from: 'f8', to: 'e7', by: 'b', caption: '4...Ae7: las negras rompen la clavada.' },
+        { from: 'e4', to: 'e5', by: 'w', caption: '5.e5: las blancas ganan espacio y atacan al caballo de f6, que ya no tiene casillas comodas.' },
+        { from: 'f6', to: 'd7', by: 'b', caption: '5...Cfd7: el caballo se retira. Esta es la tabiya clasica de la Francesa: las blancas tienen mas espacio, las negras cuentan con un centro solido para contraatacar mas tarde con ...c5.' },
+      ] },
+    { title: 'Defensa Caro-Kann', practiceColor: 'b',
+      intro: 'Parecida en la idea a la Francesa (apoyar ...d5 antes de jugarlo), pero sin encerrar el alfil de las piezas negras.',
+      moves: [
+        { from: 'e2', to: 'e4', by: 'w', caption: '1.e4: las blancas ocupan el centro.' },
+        { from: 'c7', to: 'c6', by: 'b', caption: '1...c6: la Defensa Caro-Kann: prepara ...d5 sin encerrar al alfil de casillas claras (a diferencia de la Francesa).' },
+        { from: 'd2', to: 'd4', by: 'w', caption: '2.d4: mas espacio en el centro.' },
+        { from: 'd7', to: 'd5', by: 'b', caption: '2...d5: las negras golpean el centro, ya apoyadas por el peon de c6.' },
+        { from: 'b1', to: 'c3', by: 'w', caption: '3.Cc3: defiende el peon de e4.' },
+        { from: 'd5', to: 'e4', by: 'b', caption: '3...dxe4: las negras capturan de entrada (Variante Clasica).' },
+        { from: 'c3', to: 'e4', by: 'w', caption: '4.Cxe4: las blancas recapturan con el caballo.' },
+        { from: 'c8', to: 'f5', by: 'b', caption: '4...Af5: y aqui esta la gran diferencia con la Francesa: el alfil de casillas claras sale libremente antes de que la cadena de peones lo encierre.' },
+      ] },
+  ];
+  LEARN_OPENING_LESSONS.forEach(l => { l.positions = computeOpeningPositions(l.moves); });
+
+  const LEARN_OPENINGS_PROGRESS_KEY = 'ajedrezAperturasCompletadas';
+  function getLearnOpeningsProgress() {
+    try { return JSON.parse(localStorage.getItem(LEARN_OPENINGS_PROGRESS_KEY)) || []; } catch (e) { return []; }
+  }
+  function markLearnOpeningDone(title) {
+    const done = getLearnOpeningsProgress();
+    if (!done.includes(title)) {
+      done.push(title);
+      try { localStorage.setItem(LEARN_OPENINGS_PROGRESS_KEY, JSON.stringify(done)); } catch (e) { /* ignore */ }
+    }
+  }
+
+  const LEARN_CATEGORIES = { moves: LEARN_MOVE_LESSONS, rules: LEARN_RULE_LESSONS, openings: LEARN_OPENING_LESSONS };
+
+  let learnOpeningPlyIdx = 0;
+  let learnOpeningWaitingForUser = false;
+  let learnOpeningFeedback = '';
+
+  function enterLearnMode() {
+    if (onlineMode) { teardownOnline(true); onlineMode = false; }
+    puzzleMode = false;
+    learnMode = true;
+    vsComputer = false;
+    if (clockInterval) { clearInterval(clockInterval); clockInterval = null; }
+    timeControl = 0;
+    timeIncrement = 0;
+    mode2pBtn.classList.remove('active');
+    modeCpuBtn.classList.remove('active');
+    modePuzzleBtn.classList.remove('active');
+    modeOnlineBtn.classList.remove('active');
+    document.getElementById('modeLearn').classList.add('active');
+    diffBar.style.display = 'none';
+    starterBar.style.display = 'none';
+    document.getElementById('timeBar').style.display = 'none';
+    document.getElementById('timeToggle').style.display = 'none';
+    document.getElementById('onlineSetupPanel').style.display = 'none';
+    document.getElementById('onlineBar').style.display = 'none';
+    document.getElementById('learnCategoryBar').style.display = 'flex';
+    undoBtn.style.display = 'none';
+    hintBtn.style.display = 'none';
+    document.getElementById('reset').textContent = 'Reiniciar leccion';
+    updateSettingsSummary();
+    setLearnCategory(learnCategory || 'moves');
+  }
+
+  function exitLearnMode() {
+    if (!learnMode) return;
+    learnMode = false;
+    boardFlipped = false;
+    document.getElementById('modeLearn').classList.remove('active');
+    document.getElementById('learnCategoryBar').style.display = 'none';
+    document.getElementById('learnLessonList').style.display = 'none';
+    document.getElementById('learnBar').style.display = 'none';
+    document.getElementById('timeToggle').style.display = '';
+  }
+
+  function renderLearnLessonListButtons(cat) {
+    const list = document.getElementById('learnLessonList');
+    list.style.display = 'grid';
+    list.innerHTML = '';
+    LEARN_CATEGORIES[cat].forEach((lesson, idx) => {
+      const btn = document.createElement('button');
+      btn.className = 'diff-btn';
+      const done = cat === 'openings' && getLearnOpeningsProgress().includes(lesson.title);
+      btn.textContent = (done ? '✓ ' : '') + lesson.title;
+      btn.onclick = () => startLearnLesson(cat, idx);
+      list.appendChild(btn);
+    });
+    document.querySelectorAll('#learnLessonList .diff-btn').forEach((b, i) => b.classList.toggle('active', i === learnLessonIdx));
+  }
+
+  function setLearnCategory(cat) {
+    learnCategory = cat;
+    document.querySelectorAll('#learnCategoryBar .diff-btn').forEach(b => b.classList.toggle('active', b.dataset.cat === cat));
+    renderLearnLessonListButtons(cat);
+    startLearnLesson(cat, 0);
+  }
+
+  function startLearnLesson(cat, idx) {
+    const list = LEARN_CATEGORIES[cat];
+    idx = Math.max(0, Math.min(list.length - 1, idx));
+    learnCategory = cat;
+    learnLessonIdx = idx;
+    learnStepIdx = 0;
+    learnMoveDone = false;
+    document.querySelectorAll('#learnCategoryBar .diff-btn').forEach(b => b.classList.toggle('active', b.dataset.cat === cat));
+    document.querySelectorAll('#learnLessonList .diff-btn').forEach((b, i) => b.classList.toggle('active', i === idx));
+    boardFlipped = false;
+    if (cat === 'moves') {
+      initStateFromFEN(list[idx].fen);
+    } else if (cat === 'openings') {
+      const lesson = list[idx];
+      learnOpeningPlyIdx = 0;
+      learnOpeningWaitingForUser = false;
+      learnOpeningFeedback = '';
+      applyParsedState(lesson.positions[0]);
+      lastMove = null;
+      boardFlipped = lesson.practiceColor === 'b';
+    } else {
+      const step = list[idx].steps[0];
+      initStateFromFEN(step.fen);
+      lastMove = step.lastMove;
+    }
+    document.getElementById('summaryModal').style.display = 'none';
+    document.getElementById('reviewBar').style.display = 'none';
+    hideLearnTip();
+    document.getElementById('learnBar').style.display = 'flex';
+    renderCoords();
+    render();
+    statusText('Modo aprendizaje');
+    if (cat === 'openings') scheduleOpeningStep(); else updateLearnBar();
+    saveGame();
+  }
+
+  // Avanza una jugada de la apertura actual (la aplica al tablero, actualiza
+  // la explicacion y programa lo que sigue: esperar al jugador o reproducir
+  // la respuesta del otro bando sola).
+  function openingApplyPly() {
+    const lesson = LEARN_OPENING_LESSONS[learnLessonIdx];
+    const mc = lesson.moves[learnOpeningPlyIdx];
+    const wasCapture = !!lesson.positions[learnOpeningPlyIdx].board[sq(mc.to)];
+    applyParsedState(lesson.positions[learnOpeningPlyIdx + 1]);
+    lastMove = { from: sq(mc.from), to: sq(mc.to) };
+    learnOpeningPlyIdx++;
+    learnOpeningFeedback = '';
+    playSound(wasCapture ? 'capture' : 'move');
+    render();
+    scheduleOpeningStep();
+  }
+
+  function scheduleOpeningStep() {
+    const lesson = LEARN_OPENING_LESSONS[learnLessonIdx];
+    if (learnOpeningPlyIdx >= lesson.moves.length) {
+      learnOpeningWaitingForUser = false;
+      markLearnOpeningDone(lesson.title);
+      if (document.getElementById('learnLessonList').style.display !== 'none') renderLearnLessonListButtons('openings');
+      updateLearnBar();
+      return;
+    }
+    const mc = lesson.moves[learnOpeningPlyIdx];
+    if (mc.by === lesson.practiceColor) {
+      learnOpeningWaitingForUser = true;
+      updateLearnBar();
+    } else {
+      learnOpeningWaitingForUser = false;
+      updateLearnBar();
+      setTimeout(() => {
+        if (learnMode && learnCategory === 'openings' && LEARN_OPENING_LESSONS[learnLessonIdx] === lesson) openingApplyPly();
+      }, 700);
+    }
+  }
+
+  function updateLearnBar() {
+    const prevBtn = document.getElementById('learnPrevBtn');
+    const nextBtn = document.getElementById('learnNextBtn');
+    if (learnCategory === 'openings') {
+      const list = LEARN_OPENING_LESSONS;
+      const lesson = list[learnLessonIdx];
+      const done = getLearnOpeningsProgress().includes(lesson.title);
+      document.getElementById('learnBarTitle').textContent = lesson.title + (done ? ' ✓' : '');
+      const introPrefix = learnOpeningPlyIdx === 0 ? lesson.intro + ' ' : '';
+      if (learnOpeningPlyIdx >= lesson.moves.length) {
+        document.getElementById('learnBarText').textContent = '¡Completaste la leccion! Ya viste la idea principal de la ' + lesson.title + '.';
+        prevBtn.textContent = '↺ Repetir';
+        nextBtn.textContent = 'Siguiente apertura →';
+        prevBtn.disabled = false;
+        nextBtn.disabled = learnLessonIdx === list.length - 1;
+      } else {
+        const mc = lesson.moves[learnOpeningPlyIdx];
+        const sideLabel = mc.by === 'w' ? 'las blancas' : 'las negras';
+        if (learnOpeningWaitingForUser) {
+          document.getElementById('learnBarText').textContent = introPrefix + (learnOpeningFeedback ? learnOpeningFeedback + ' ' : '') +
+            'Jugada ' + (learnOpeningPlyIdx + 1) + ' de ' + lesson.moves.length + ': encontra la jugada de ' + sideLabel + '.';
+          nextBtn.textContent = 'Mostrarme la jugada';
+          nextBtn.disabled = false;
+        } else {
+          document.getElementById('learnBarText').textContent = introPrefix + mc.caption;
+          nextBtn.textContent = 'Reproduciendo…';
+          nextBtn.disabled = true;
+        }
+        prevBtn.textContent = '↺ Reiniciar';
+        prevBtn.disabled = false;
+      }
+      return;
+    }
+    const list = LEARN_CATEGORIES[learnCategory];
+    const lesson = list[learnLessonIdx];
+    document.getElementById('learnBarTitle').textContent = lesson.title;
+    if (learnCategory === 'moves') {
+      document.getElementById('learnBarText').textContent = lesson.text + (learnMoveDone ? ' ¡Muy bien, asi se mueve!' : '');
+      prevBtn.textContent = '← Pieza anterior';
+      nextBtn.textContent = 'Siguiente pieza →';
+      prevBtn.disabled = learnLessonIdx === 0;
+      nextBtn.disabled = learnLessonIdx === list.length - 1;
+    } else {
+      const step = lesson.steps[learnStepIdx];
+      document.getElementById('learnBarText').textContent = step.caption;
+      const atFirstStep = learnStepIdx === 0;
+      const atLastStep = learnStepIdx === lesson.steps.length - 1;
+      prevBtn.textContent = atFirstStep ? '← Leccion anterior' : '← Anterior';
+      nextBtn.textContent = atLastStep ? 'Siguiente leccion →' : 'Siguiente →';
+      prevBtn.disabled = atFirstStep && learnLessonIdx === 0;
+      nextBtn.disabled = atLastStep && learnLessonIdx === list.length - 1;
+    }
+  }
+
+  function learnGoStep(delta) {
+    const list = LEARN_CATEGORIES[learnCategory];
+    if (learnCategory === 'moves') {
+      startLearnLesson(learnCategory, learnLessonIdx + delta);
+      return;
+    }
+    const lesson = list[learnLessonIdx];
+    const nextStep = learnStepIdx + delta;
+    if (nextStep >= 0 && nextStep < lesson.steps.length) {
+      learnStepIdx = nextStep;
+      const step = lesson.steps[learnStepIdx];
+      initStateFromFEN(step.fen);
+      lastMove = step.lastMove;
+      render();
+      updateLearnBar();
+    } else if (delta > 0 && learnLessonIdx < list.length - 1) {
+      startLearnLesson(learnCategory, learnLessonIdx + 1);
+    } else if (delta < 0 && learnLessonIdx > 0) {
+      startLearnLesson(learnCategory, learnLessonIdx - 1);
+      learnStepIdx = LEARN_CATEGORIES[learnCategory][learnLessonIdx].steps.length - 1;
+      const step2 = LEARN_CATEGORIES[learnCategory][learnLessonIdx].steps[learnStepIdx];
+      initStateFromFEN(step2.fen);
+      lastMove = step2.lastMove;
+      render();
+      updateLearnBar();
+    }
+  }
+
+  function handleOpeningQuizClick(i) {
+    if (!learnOpeningWaitingForUser) return;
+    const lesson = LEARN_OPENING_LESSONS[learnLessonIdx];
+    const mc = lesson.moves[learnOpeningPlyIdx];
+    if (selected !== null) {
+      const mv = legalMovesForSelected.find(m => m.to === i);
+      if (mv) {
+        if (mv.from === sq(mc.from) && mv.to === sq(mc.to)) {
+          selected = null;
+          legalMovesForSelected = [];
+          openingApplyPly();
+        } else {
+          learnOpeningFeedback = 'Esa jugada es legal, pero no es la de esta apertura.';
+          selected = null;
+          legalMovesForSelected = [];
+          render();
+          updateLearnBar();
+        }
+        return;
+      }
+    }
+    const p = board[i];
+    if (p && color(p) === turn) {
+      selected = i;
+      legalMovesForSelected = legalMoves(i);
+    } else {
+      selected = null;
+      legalMovesForSelected = [];
+    }
+    render();
+  }
+
+  function handleLearnClick(i) {
+    if (learnCategory === 'openings') { handleOpeningQuizClick(i); return; }
+    if (learnCategory !== 'moves' || learnMoveDone) return;
+    const lesson = LEARN_MOVE_LESSONS[learnLessonIdx];
+    if (selected !== null) {
+      const mv = legalMovesForSelected.find(m => m.to === i);
+      if (mv) {
+        board = applyMove({ board, castling, epTarget }, mv, 'Q').board;
+        lastMove = { from: mv.from, to: mv.to };
+        selected = null;
+        legalMovesForSelected = [];
+        learnMoveDone = true;
+        if (!soundMuted) playSound('move');
+        render();
+        updateLearnBar();
+        return;
+      }
+    }
+    const p = board[i];
+    if (p && i === sq(lesson.practice)) {
+      selected = i;
+      legalMovesForSelected = legalMoves(i);
+    } else {
+      selected = null;
+      legalMovesForSelected = [];
+    }
+    render();
   }
 
   const PUZZLE_PROGRESS_KEY = 'ajedrezPuzzlesResueltos';
@@ -2647,7 +3292,6 @@ function makeWoodAudio(ctx) {
   }
 
   function loadPuzzle(i) {
-    dismissLanding();
     currentPuzzleIdx = Math.max(0, Math.min(PUZZLES.length - 1, i));
     currentPuzzle = PUZZLES[currentPuzzleIdx];
     puzzleSolutionIndex = 0;
@@ -2747,6 +3391,7 @@ function makeWoodAudio(ctx) {
 
   function enterPuzzleMode() {
     if (onlineMode) { teardownOnline(true); onlineMode = false; }
+    exitLearnMode();
     puzzleMode = true;
     vsComputer = false;
     if (clockInterval) { clearInterval(clockInterval); clockInterval = null; }
@@ -2989,6 +3634,7 @@ function makeWoodAudio(ctx) {
     puzzleMode = false;
     vsComputer = false;
     startGame();
+    dismissLanding(); // al conectar con un amigo la partida arranca sola: no hay otro "Jugar" que apretar
     boardFlipped = onlineColor === 'b';
     undoBtn.style.display = 'none';
     hintBtn.style.display = '';
@@ -3001,6 +3647,7 @@ function makeWoodAudio(ctx) {
     if (!(onlineMode && onlineConnected)) {
       teardownOnline(false);
     }
+    exitLearnMode();
     puzzleMode = false;
     vsComputer = false;
     mode2pBtn.classList.remove('active');
@@ -3084,6 +3731,7 @@ function makeWoodAudio(ctx) {
       return;
     }
     if (puzzleMode) { retryPuzzle(); return; }
+    if (learnMode) { startLearnLesson(learnCategory, learnLessonIdx); return; }
     if (moveHistory.length === 0 || await showConfirm('Esto reiniciara la partida actual. Continuar?')) {
       startGame();
     }
@@ -3210,6 +3858,31 @@ function makeWoodAudio(ctx) {
     pieceBar.appendChild(b);
   });
   document.getElementById('pieceLicFilter').onchange = e => pieceBar.classList.toggle('only-ok', e.target.checked);
+
+  // ---- Modo aprendizaje: aviso cuando una jugada propia es dudosa/error ----
+  const learnTipsCheckbox = document.getElementById('learnTipsCheckbox');
+  learnTipsCheckbox.checked = learnTipsEnabled;
+  learnTipsCheckbox.onchange = e => {
+    learnTipsEnabled = e.target.checked;
+    try { localStorage.setItem('ajedrezLearnTips', learnTipsEnabled ? '1' : '0'); } catch (err) {}
+    if (!learnTipsEnabled) hideLearnTip();
+  };
+  const learnTipBar = document.getElementById('learnTipBar');
+  function showLearnTip(grade) {
+    if (!grade || !grade.reason || !grade.suggestion) return;
+    lastLearnTipSuggestion = grade.suggestionMove || null;
+    document.getElementById('learnTipBadge').textContent = grade.label;
+    document.getElementById('learnTipText').textContent = grade.reason.text + ' La mejor jugada era ' + grade.suggestion + '.';
+    learnTipBar.classList.toggle('grade-error', grade.cls === 'grade-error');
+    learnTipBar.style.display = 'flex';
+  }
+  function hideLearnTip() { learnTipBar.style.display = 'none'; }
+  document.getElementById('learnTipCloseBtn').onclick = hideLearnTip;
+  document.getElementById('learnTipShowBtn').onclick = () => {
+    if (!lastLearnTipSuggestion) return;
+    hintMove = lastLearnTipSuggestion;
+    render();
+  };
 
   const colorBar = document.getElementById('colorBar');
   Object.keys(BOARD_THEMES).forEach(key => {
