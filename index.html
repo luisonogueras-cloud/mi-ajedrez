@@ -131,6 +131,7 @@
   }
   #reviewBar button:hover, #puzzleBar button:hover, #learnBar button:hover { border-color: var(--line-strong); color: var(--txt); }
   #reviewBar button:disabled, #puzzleBar button:disabled, #learnBar button:disabled { opacity: .4; cursor: default; }
+  #reviewBar button.active { border-color: var(--live); color: var(--live); box-shadow: inset 0 0 0 1px var(--live); }
   #learnBarTitle { font-weight: 700; color: var(--txt); }
   #learnBarText { color: var(--txt-dim); flex: 1 1 220px; text-align: left; min-width: 160px; }
   .puzzle-theme-tag { font-family: var(--f-data); font-size: 10.5px; padding: 2px 7px; border-radius: 999px; background: var(--raised); color: var(--txt-dim); }
@@ -564,13 +565,15 @@
 <symbol id="i-cpu" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></g></symbol>
 <symbol id="i-puzzle" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M10 4a2 2 0 1 1 4 0v1h4a1 1 0 0 1 1 1v4h-1a2 2 0 1 0 0 4h1v4a1 1 0 0 1-1 1h-4v-1a2 2 0 1 0-4 0v1H6a1 1 0 0 1-1-1v-4H4a2 2 0 1 1 0-4h1V6a1 1 0 0 1 1-1h4z"/></symbol>
 <symbol id="i-users" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.4"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16.5 5.2a3.4 3.4 0 0 1 0 6.6M17.5 14.4A6.5 6.5 0 0 1 21.5 20"/></g></symbol>
+<symbol id="i-home" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5L12 4l9 7.5"/><path d="M5.5 10v9a1 1 0 0 0 1 1H9v-6h6v6h2.5a1 1 0 0 0 1-1v-9"/></g></symbol>
 </defs></svg>
 
 <div id="appLayout" class="landing">
   <header id="rail">
     <div id="brand"><svg viewBox="0 0 100 100" id="brandPiece"><use href="#caliente-wN" width="100" height="100"/></svg>Ajedrez</div>
     <span id="settingsSummary">2 jugadores &middot; Sin tiempo</span>
-    <button class="icon-btn" id="railSettings" aria-label="Ajustes" style="margin-left:auto"><svg><use href="#i-gear"/></svg></button>
+    <button class="icon-btn" id="railHome" aria-label="Ir a la pantalla principal" title="Salir al menu principal" style="margin-left:auto"><svg><use href="#i-home"/></svg></button>
+    <button class="icon-btn" id="railSettings" aria-label="Ajustes"><svg><use href="#i-gear"/></svg></button>
   </header>
 
   <div id="mainRow">
@@ -581,7 +584,11 @@
       <button id="reviewPrev">&larr;</button>
       <span id="reviewLabel"></span>
       <button id="reviewNext">&rarr;</button>
-      <button id="reviewExit">Volver a la partida</button>
+      <button id="reviewVoiceBtn" type="button" title="Narrar las jugadas por voz">&#128266; Voz</button>
+      <button id="reviewPlayBtn" type="button" title="Reproducir la partida con narracion">&#9654; Reproducir</button>
+      <button id="reviewRematchBtn" type="button" title="Jugar otra vez con estos mismos ajustes">Volver a jugar</button>
+      <button id="reviewNewGameBtn" type="button" title="Elegir modo, color o dificultad para una partida distinta">Partida nueva</button>
+      <button id="reviewExit" type="button" title="Salir de la revision y ver el tablero final">Salir</button>
     </div>
 
     <div id="puzzleBar" style="display:none;">
@@ -1060,24 +1067,55 @@
     "function squareName(i) { const [r,c] = rc(i); return FILES[c] + (8-r); }",
     "const SAN_ES = { K:'R', Q:'D', R:'T', B:'A', N:'C', P:'' };",
     "function pieceNameEs(t) { return ({P:'peon',N:'caballo',B:'alfil',R:'torre',Q:'dama',K:'rey'})[t] || 'pieza'; }",
-    "function explainGrade(beforeState, mv, bestMv, moverColor, promoPiece) {",
+    "function pieceGenderEs(name) { return (name === 'torre' || name === 'dama') ? 'f' : 'm'; }",
+    "function pluralEs(name) { return /[aeiou]$/.test(name) ? name + 's' : name + 'es'; }",
+    "function joinEs(arr) { if (arr.length <= 1) return arr.join(''); if (arr.length === 2) return arr.join(' y '); return arr.slice(0,-1).join(', ') + ' y ' + arr[arr.length-1]; }",
+    "function countedListEs(names) {",
+    "  const counts = {}; const order = [];",
+    "  names.forEach(n => { if (!(n in counts)) order.push(n); counts[n] = (counts[n] || 0) + 1; });",
+    "  const parts = order.map(n => { const c = counts[n]; if (c === 1) return (pieceGenderEs(n) === 'f' ? 'una ' : 'un ') + n; return c + ' ' + pluralEs(n); });",
+    "  return joinEs(parts);",
+    "}",
+    "function explainGrade(beforeState, mv, bestMv, moverColor, promoPiece, loss) {",
     "  if (!bestMv) return null;",
     "  const afterPlayed = applyMove(beforeState, mv, promoPiece || 'Q');",
     "  const afterBest = applyMove(beforeState, bestMv, 'Q');",
     "  const pieceMoved = beforeState.board[mv.from];",
     "  const bestCaptured = beforeState.board[bestMv.to];",
     "  if (bestMv.capture && bestCaptured && bestMv.to !== mv.to) {",
-    "    return { code: 'captura', text: 'Dejaste pasar la oportunidad de capturar el ' + pieceNameEs(type(bestCaptured)) + ' en ' + squareName(bestMv.to) + '.' };",
+    "    return { code: 'captura', text: 'Dejaste pasar la oportunidad de capturar el ' + pieceNameEs(type(bestCaptured)) + ' en ' + squareName(bestMv.to) + ' con tu ' + pieceNameEs(type(beforeState.board[bestMv.from])) + '.' };",
     "  }",
     "  if (isSquareAttacked(afterPlayed.board, mv.to, opp(moverColor)) && !isSquareAttacked(afterPlayed.board, mv.to, moverColor)) {",
     "    return { code: 'colgada', text: 'Esa jugada deja tu ' + pieceNameEs(type(pieceMoved)) + ' en ' + squareName(mv.to) + ' sin proteccion: tu rival puede capturarla gratis.' };",
+    "  }",
+    "  for (let i = 0; i < 64; i++) {",
+    "    if (i === mv.to || !afterPlayed.board[i] || color(afterPlayed.board[i]) !== moverColor) continue;",
+    "    const wasHanging = beforeState.board[i] && isSquareAttacked(beforeState.board, i, opp(moverColor)) && !isSquareAttacked(beforeState.board, i, moverColor);",
+    "    const nowHanging = isSquareAttacked(afterPlayed.board, i, opp(moverColor)) && !isSquareAttacked(afterPlayed.board, i, moverColor);",
+    "    if (nowHanging && !wasHanging) {",
+    "      return { code: 'colgada_otra', text: 'Con esa jugada, tu ' + pieceNameEs(type(afterPlayed.board[i])) + ' en ' + squareName(i) + ' quedo sin proteccion: tu rival puede capturarla gratis.' };",
+    "    }",
+    "  }",
+    "  const bestPieceAfter = afterBest.board[bestMv.to];",
+    "  if (bestPieceAfter) {",
+    "    const forkTargets = pieceAttacks(afterBest.board, bestMv.to).filter(sq => afterBest.board[sq] && color(afterBest.board[sq]) === opp(moverColor) && type(afterBest.board[sq]) !== 'K');",
+    "    if (forkTargets.length >= 2) {",
+    "      const names = forkTargets.map(sq => pieceNameEs(type(afterBest.board[sq])));",
+    "      return { code: 'horquilla', text: 'Esa jugada permitia una horquilla: tu ' + pieceNameEs(type(bestPieceAfter)) + ' hubiera amenazado a la vez ' + countedListEs(names) + '.' };",
+    "    }",
     "  }",
     "  const bestGivesCheck = isSquareAttacked(afterBest.board, findKing(afterBest.board, opp(moverColor)), moverColor);",
     "  const playedGivesCheck = isSquareAttacked(afterPlayed.board, findKing(afterPlayed.board, opp(moverColor)), moverColor);",
     "  if (bestGivesCheck && !playedGivesCheck) {",
     "    return { code: 'jaque', text: 'Ahi habia una jugada con jaque que no aprovechaste.' };",
     "  }",
-    "  return { code: 'generico', text: 'Habia una jugada que conseguia mas ventaja.' };",
+    "  const rawPawns = (loss || 0) / 100;",
+    "  if (rawPawns >= 9) {",
+    "    return { code: 'generico_grande', text: 'Esa jugada dejaba escapar una ventaja decisiva: la diferencia con la mejor opcion era enorme, probablemente porque el rival quedaba con un ataque muy fuerte o directamente ganador.' };",
+    "  }",
+    "  const pawns = Math.round(rawPawns * 10) / 10;",
+    "  const pawnsTxt = pawns >= 1 ? (pawns + (pawns === 1 ? ' peon' : ' peones')) : 'menos de un peon';",
+    "  return { code: 'generico', text: 'Esa jugada quedo unos ' + pawnsTxt + ' por debajo de la mejor opcion en la evaluacion de la posicion, aunque no hay una unica razon tactica simple que lo explique.' };",
     "}",
     "function notateMove(piece, mv, isCapture, suffix, promoPiece) { if (mv.castle === 'K') return 'O-O' + suffix; if (mv.castle === 'Q') return 'O-O-O' + suffix; const symbol = SAN_ES[type(piece)]; const promoStr = mv.promo ? '=' + (SAN_ES[promoPiece || 'Q'] || 'D') : ''; return symbol + squareName(mv.from) + (isCapture ? 'x' : '-') + squareName(mv.to) + promoStr + suffix; }",
     "function chooseCpuMove(state, difficulty, cpuColor) {",
@@ -1100,7 +1138,7 @@
     "  else if (loss < 30) result = { label: 'Buena', cls: 'grade-buena' };",
     "  else if (loss < 100) result = { label: 'Dudosa', cls: 'grade-dudosa' };",
     "  else result = { label: 'Error', cls: 'grade-error' };",
-    "  if ((result.cls === 'grade-dudosa' || result.cls === 'grade-error') && bestMv) { const bestPiece = beforeState.board[bestMv.from]; result.suggestion = notateMove(bestPiece, bestMv, !!bestMv.capture, '', 'Q'); result.suggestionMove = { from: bestMv.from, to: bestMv.to }; result.reason = explainGrade(beforeState, mv, bestMv, moverColor, promoPiece); }",
+    "  if ((result.cls === 'grade-dudosa' || result.cls === 'grade-error') && bestMv) { const bestPiece = beforeState.board[bestMv.from]; result.suggestion = notateMove(bestPiece, bestMv, !!bestMv.capture, '', 'Q'); result.suggestionMove = { from: bestMv.from, to: bestMv.to }; result.reason = explainGrade(beforeState, mv, bestMv, moverColor, promoPiece, loss); }",
     "  return result;",
     "}",
     "function findBestMove(state, col, depthOverride) {",
@@ -1724,7 +1762,7 @@
     modal.style.display = 'flex';
   }
 
-  document.getElementById('summaryRematchBtn').onclick = () => {
+  function doRematch() {
     document.getElementById('summaryModal').style.display = 'none';
     if (vsComputer) {
       humanColor = opp(humanColor);
@@ -1732,7 +1770,8 @@
       document.querySelectorAll('#starterBar .diff-btn').forEach(b => b.classList.toggle('active', b.dataset.color === humanColor));
     }
     startGame();
-  };
+  }
+  document.getElementById('summaryRematchBtn').onclick = doRematch;
   document.getElementById('summaryReviewBtn').onclick = () => openReview(0);
 
   function openReview(idx) {
@@ -1752,18 +1791,203 @@
     document.getElementById('reviewLabel').textContent = text;
     document.getElementById('reviewPrev').disabled = reviewIndex <= 0;
     document.getElementById('reviewNext').disabled = reviewIndex >= plyHistory.length - 1;
+    speakReviewMove(entry);
   }
 
+  // ---- Narracion por voz del modo revision --------------------------------
+  // Usa la Web Speech API del navegador (no hace falta conexion ni servidor).
+  // Cada vez que se cambia de jugada en el modo revision (a mano con las
+  // flechas, o solas con "Reproducir") se arma una frase en espanol a partir
+  // de la notacion interna ("Cg8-f6" -> "caballo de g8 a f6") y, si la jugada
+  // fue calificada Dudosa o Error, se agrega la misma explicacion y mejor
+  // jugada que antes se mostraban en el aviso emergente durante la partida.
+  const PIECE_NAME_ES = { R: 'rey', D: 'dama', T: 'torre', A: 'alfil', C: 'caballo', '': 'peon' };
+  const PROMO_NAME_ES = { D: 'dama', T: 'torre', A: 'alfil', C: 'caballo' };
+  const speechSupported = typeof window !== 'undefined' && 'speechSynthesis' in window;
+  let voiceEnabled = false;
+  try { voiceEnabled = speechSupported && localStorage.getItem('ajedrezVoiceReview') === '1'; } catch (e) {}
+  let reviewPlaying = false;
+  let reviewPlayTimer = null;
+  const reviewVoiceBtn = document.getElementById('reviewVoiceBtn');
+  const reviewPlayBtn = document.getElementById('reviewPlayBtn');
+  if (!speechSupported) {
+    reviewVoiceBtn.disabled = true;
+    reviewVoiceBtn.title = 'Tu navegador no soporta narracion por voz';
+    reviewPlayBtn.disabled = true;
+  }
+  reviewVoiceBtn.classList.toggle('active', voiceEnabled);
+
+  // El navegador puede tener instaladas varias voces (a veces ninguna en
+  // espanol). Con solo poner utter.lang = 'es-ES' algunos navegadores igual
+  // eligen su voz por defecto (en ingles) y leen el texto en espanol con
+  // pronunciacion de ingles. Para evitarlo, se busca explicitamente una voz
+  // cuyo idioma sea espanol y se la asigna a mano. La lista de voces a veces
+  // carga de forma asincronica, asi que se vuelve a buscar cuando el
+  // navegador avisa que ya esta lista (evento "voiceschanged").
+  let spanishVoice = null;
+  function pickSpanishVoice() {
+    if (!speechSupported) return null;
+    let voices = [];
+    try { voices = speechSynthesis.getVoices() || []; } catch (e) {}
+    if (!voices.length) return null;
+    return voices.find(v => /^es[-_]es/i.test(v.lang)) ||
+           voices.find(v => /^es/i.test(v.lang)) ||
+           null;
+  }
+  if (speechSupported) {
+    spanishVoice = pickSpanishVoice();
+    speechSynthesis.onvoiceschanged = () => {
+      spanishVoice = pickSpanishVoice();
+      if (!spanishVoice) reviewVoiceBtn.title = 'Tu sistema no tiene una voz en espanol instalada; se usara la voz predeterminada.';
+    };
+  }
+
+  function moveToSpeechText(entry) {
+    const colorName = entry.color === 'w' ? 'Blancas' : 'Negras';
+    const n = entry.notation;
+    let desc = null;
+    const castleMatch = n.match(/^(O-O-O|O-O)([+#])?$/);
+    if (castleMatch) {
+      desc = castleMatch[1] === 'O-O' ? 'enroque corto' : 'enroque largo';
+    } else {
+      const m = n.match(/^([RDTAC]?)([a-h][1-8])([x-])([a-h][1-8])(?:=([RDTAC]))?([+#])?$/);
+      if (m) {
+        const pieceName = PIECE_NAME_ES[m[1] || ''] || 'pieza';
+        desc = m[3] === 'x' ? (pieceName + ' de ' + m[2] + ' captura en ' + m[4]) : (pieceName + ' de ' + m[2] + ' a ' + m[4]);
+        if (m[5]) desc += ', corona en ' + (PROMO_NAME_ES[m[5]] || 'dama');
+      }
+    }
+    if (!desc) desc = n; // formato inesperado: se lee la notacion tal cual, mejor que nada
+    let sentence = colorName + ' juegan ' + desc + '.';
+    if (/#$/.test(n)) sentence += ' Jaque mate.';
+    else if (/\+$/.test(n)) sentence += ' Jaque.';
+    if (entry.grade && (entry.grade.cls === 'grade-dudosa' || entry.grade.cls === 'grade-error')) {
+      sentence += ' ' + entry.grade.label + '.';
+      if (entry.grade.reason && entry.grade.reason.text) sentence += ' ' + entry.grade.reason.text;
+      if (entry.grade.suggestion) sentence += ' La mejor jugada era ' + entry.grade.suggestion + '.';
+    }
+    return sentence;
+  }
+
+  function speakReviewMove(entry) {
+    if (!speechSupported) return;
+    try { speechSynthesis.cancel(); } catch (e) {}
+    if (!voiceEnabled) return;
+    // Todo lo que sigue toca APIs del navegador que varian bastante entre
+    // dispositivos (sobre todo la lista de voces). Un error aca nunca debe
+    // frenar la navegacion de la revision -- por eso va todo en un try/catch
+    // y, si algo falla, simplemente se seguira sin narracion en esa jugada.
+    try {
+      const text = moveToSpeechText(entry);
+      const utter = new SpeechSynthesisUtterance(text);
+      if (!spanishVoice) spanishVoice = pickSpanishVoice();
+      try {
+        if (spanishVoice) { utter.voice = spanishVoice; utter.lang = spanishVoice.lang; }
+        else utter.lang = 'es-ES';
+      } catch (e) { utter.lang = 'es-ES'; }
+      if (reviewPlaying) {
+        let advanced = false;
+        const advanceOnce = () => { if (advanced) return; advanced = true; scheduleReviewAutoAdvance(); };
+        utter.onend = advanceOnce;
+        utter.onerror = advanceOnce;
+        // Red de seguridad: en algunos navegadores (sobre todo moviles) el
+        // evento "onend" a veces no llega. Sin este respaldo, la reproduccion
+        // automatica quedaria trabada para siempre en la misma jugada.
+        // OJO: el tiempo tiene que alcanzar para que termine de hablar una
+        // explicacion larga (una jugada Dudosa/Error con motivo y sugerencia
+        // puede tener 250+ caracteres); un margen fijo corto cortaba la voz
+        // a mitad de frase porque este respaldo disparaba el avance ANTES
+        // de que el navegador terminara de leerla.
+        const safetyMs = Math.min(30000, Math.max(7000, text.length * 110));
+        setTimeout(advanceOnce, safetyMs);
+      }
+      speechSynthesis.speak(utter);
+    } catch (e) {
+      console.warn('No se pudo narrar la jugada por voz.', e);
+      if (reviewPlaying) scheduleReviewAutoAdvance();
+    }
+  }
+
+  function stopReviewAutoPlay() {
+    reviewPlaying = false;
+    if (reviewPlayTimer) { clearTimeout(reviewPlayTimer); reviewPlayTimer = null; }
+    reviewPlayBtn.classList.remove('active');
+    reviewPlayBtn.innerHTML = '&#9654; Reproducir';
+  }
+
+  function scheduleReviewAutoAdvance() {
+    if (!reviewPlaying) return;
+    if (reviewIndex >= plyHistory.length - 1) { stopReviewAutoPlay(); return; }
+    reviewPlayTimer = setTimeout(() => {
+      if (!reviewPlaying) return;
+      reviewIndex++;
+      updateReviewLabel();
+      render();
+    }, 600);
+  }
+
+  reviewVoiceBtn.onclick = () => {
+    voiceEnabled = !voiceEnabled;
+    try { localStorage.setItem('ajedrezVoiceReview', voiceEnabled ? '1' : '0'); } catch (e) {}
+    reviewVoiceBtn.classList.toggle('active', voiceEnabled);
+    if (!voiceEnabled) { stopReviewAutoPlay(); speechSynthesis.cancel(); }
+    else if (reviewIndex !== null) { speakReviewMove(plyHistory[reviewIndex]); }
+  };
+
+  reviewPlayBtn.onclick = () => {
+    if (reviewPlaying) { stopReviewAutoPlay(); speechSynthesis.cancel(); return; }
+    if (!voiceEnabled) { voiceEnabled = true; try { localStorage.setItem('ajedrezVoiceReview', '1'); } catch (e) {} reviewVoiceBtn.classList.add('active'); }
+    if (reviewIndex >= plyHistory.length - 1) { reviewIndex = 0; render(); }
+    reviewPlaying = true;
+    reviewPlayBtn.classList.add('active');
+    reviewPlayBtn.innerHTML = '&#10074;&#10074; Pausar';
+    updateReviewLabel();
+  };
+
   document.getElementById('reviewPrev').onclick = () => {
+    stopReviewAutoPlay();
     if (reviewIndex > 0) { reviewIndex--; updateReviewLabel(); render(); }
   };
   document.getElementById('reviewNext').onclick = () => {
+    stopReviewAutoPlay();
     if (reviewIndex < plyHistory.length - 1) { reviewIndex++; updateReviewLabel(); render(); }
   };
-  document.getElementById('reviewExit').onclick = () => {
+  function closeReviewUI() {
+    stopReviewAutoPlay();
+    if (speechSupported) speechSynthesis.cancel();
     reviewIndex = null;
     document.getElementById('reviewBar').style.display = 'none';
+  }
+
+  // Vuelve a la pantalla principal (landing) desde cualquier punto: jugando,
+  // en revision, en modo aprender, puzzle o partida en linea. No reinicia el
+  // tablero: si el jugador toca "Jugar" de nuevo sin cambiar de modo, retoma
+  // la misma partida donde quedo, igual que al cargar la pagina por primera vez.
+  function returnToLanding() {
+    closeReviewUI();
+    document.getElementById('summaryModal').style.display = 'none';
+    if (clockInterval) { clearInterval(clockInterval); clockInterval = null; }
+    if (onlineMode) { teardownOnline(true); onlineMode = false; }
+    exitLearnMode();
+    puzzleMode = false;
+    appLayout.classList.add('landing');
+    closeSettings();
+    const sb = document.getElementById('settingsBody');
+    if (sb) sb.scrollTop = 0;
+    updateSettingsSummary();
+  }
+  document.getElementById('railHome').onclick = returnToLanding;
+  document.getElementById('reviewExit').onclick = () => {
+    returnToLanding();
+  };
+  document.getElementById('reviewRematchBtn').onclick = () => {
+    closeReviewUI();
+    doRematch();
+  };
+  document.getElementById('reviewNewGameBtn').onclick = () => {
+    closeReviewUI();
     render();
+    openSettings();
   };
 
   document.getElementById('summaryClose').onclick = () => {
@@ -2457,6 +2681,8 @@ function makeWoodAudio(ctx) {
     document.getElementById('board').classList.remove('shake');
     document.getElementById('summaryModal').style.display = 'none';
     document.getElementById('reviewBar').style.display = 'none';
+    stopReviewAutoPlay();
+    if (speechSupported) speechSynthesis.cancel();
     boardFlipped = vsComputer && humanColor === 'b';
     clockWhite = timeControl;
     clockBlack = timeControl;
