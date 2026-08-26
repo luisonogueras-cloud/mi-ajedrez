@@ -2029,8 +2029,9 @@
     elBlack.innerHTML = byBlack.map(p => pieceSvg(p)).join('');
     if (diffEl) {
       const valOf = (list) => list.reduce((s, p) => s + (PIECE_VALUE[type(p)] || 0), 0) / 100;
-      const diff = valOf(byWhite) - valOf(byBlack);
-      diffEl.textContent = diff === 0 ? '' : (diff > 0 ? 'Blancas +' + diff : 'Negras +' + Math.abs(diff));
+      const diff = Math.round((valOf(byWhite) - valOf(byBlack)) * 10) / 10;
+      const diffTxt = Number.isInteger(diff) ? Math.abs(diff).toFixed(0) : Math.abs(diff).toFixed(1);
+      diffEl.textContent = diff === 0 ? '' : (diff > 0 ? 'Blancas +' + diffTxt : 'Negras +' + diffTxt);
     }
   }
 
