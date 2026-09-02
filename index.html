@@ -196,8 +196,7 @@
 
   #modeBar { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 8px; }
   #diffBar, #starterBar, .time-all, .time-group { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-  #diffBar { grid-template-columns: 1fr 1fr; flex-wrap: wrap; }
-  #diffBar .diff-btn { flex: 1 1 calc(50% - 3px); }
+  #diffBar { grid-template-columns: 1fr 1fr; }
   .time-all { grid-template-columns: 1fr; }
   .time-group { grid-template-columns: 1fr 1fr 1fr; }
   #timeBar { margin-top: 4px; }
@@ -209,12 +208,6 @@
   }
   .diff-btn:hover { border-color: var(--line-strong); color: var(--txt); background: color-mix(in srgb, var(--raised) 80%, var(--txt) 6%); }
   .diff-btn.active { border-color: var(--live); color: var(--txt); box-shadow: inset 0 0 0 1px var(--live); }
-  .diff-btn .diff-elo { display: block; font-size: 10px; font-weight: 400; color: var(--txt-faint); margin-top: 3px; }
-
-  #eloPicker { flex: 1 0 100%; width: 100%; margin-top: 2px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--raised); }
-  #eloPickerRow { display: flex; justify-content: space-between; align-items: baseline; font: 500 12px/1 var(--f-body); color: var(--txt-dim); margin-bottom: 9px; }
-  #eloPickerRow b { font-family: var(--f-data); color: var(--live); font-size: 15px; font-weight: 700; }
-  #eloSlider { width: 100%; display: block; accent-color: var(--live); height: 4px; cursor: pointer; }
 
   .mode-btn {
     display: flex; flex-direction: column; align-items: flex-start; gap: 7px;
@@ -744,14 +737,10 @@
       <div id="learnLessonList" style="display:none;"></div>
 
       <div id="diffBar" style="display:none;">
-        <button class="diff-btn" data-level="facil">Facil<span class="diff-elo">0-500 Elo</span></button>
-        <button class="diff-btn active" data-level="normal">Normal<span class="diff-elo">500-1500 Elo</span></button>
-        <button class="diff-btn" data-level="dificil">Dificil<span class="diff-elo">1500-2000 Elo</span></button>
-        <button class="diff-btn" data-level="experto">Experto<span class="diff-elo">2000-3000 Elo</span></button>
-        <div id="eloPicker">
-          <div id="eloPickerRow"><span>Elo exacto dentro del nivel</span><b id="eloPickerValue">1000</b></div>
-          <input type="range" id="eloSlider" min="500" max="1500" step="10" value="1000">
-        </div>
+        <button class="diff-btn" data-level="facil">Facil</button>
+        <button class="diff-btn active" data-level="normal">Normal</button>
+        <button class="diff-btn" data-level="dificil">Dificil</button>
+        <button class="diff-btn" data-level="experto">Experto</button>
       </div>
 
       <div id="starterBar" style="display:none;">
@@ -914,12 +903,7 @@
   };
 
   let board, turn, castling, epTarget, selected, legalMovesForSelected, over, kingInCheckSq;
-  let vsComputer = false, difficulty = 'normal', difficultyElo = 1000, humanColor = 'w', cpuColor = 'b';
-  // Rango de Elo aproximado que representa cada nivel al jugar contra la
-  // computadora. Al empezar una partida se sortea un valor dentro del rango
-  // (difficultyElo) y ese numero es el que calibra que tan fuerte/precisa
-  // juega la maquina (ver eloParams() en el motor, mas abajo).
-  const DIFFICULTY_ELO_RANGES = { facil: [0, 500], normal: [500, 1500], dificil: [1500, 2000], experto: [2000, 3000] };
+  let vsComputer = false, difficulty = 'normal', humanColor = 'w', cpuColor = 'b';
   let lastMove = null, mateSquares = [];
   let justMoved = false;
   let timeControl = 0, timeIncrement = 0, clockWhite = 0, clockBlack = 0, clockInterval = null;
@@ -1048,98 +1032,20 @@
     "function allLegalMovesForState(state, col) { let all = []; for (let i=0;i<64;i++) { if (state.board[i] && color(state.board[i]) === col) all = all.concat(legalMovesForState(state, i)); } return all; }",
     "const PIECE_VALUE = { P:100, N:320, B:330, R:500, Q:900, K:0 };",
     "const PST = { P:[0,0,0,0,0,0,0,0,50,50,50,50,50,50,50,50,10,10,20,30,30,20,10,10,5,5,10,25,25,10,5,5,0,0,0,20,20,0,0,0,5,-5,-10,0,0,-10,-5,5,5,10,10,-20,-20,10,10,5,0,0,0,0,0,0,0,0], N:[-50,-40,-30,-30,-30,-30,-40,-50,-40,-20,0,0,0,0,-20,-40,-30,0,10,15,15,10,0,-30,-30,5,15,20,20,15,5,-30,-30,0,15,20,20,15,0,-30,-30,5,10,15,15,10,5,-30,-40,-20,0,5,5,0,-20,-40,-50,-40,-30,-30,-30,-30,-40,-50], B:[-20,-10,-10,-10,-10,-10,-10,-20,-10,0,0,0,0,0,0,-10,-10,0,5,10,10,5,0,-10,-10,5,5,10,10,5,5,-10,-10,0,10,10,10,10,0,-10,-10,10,10,10,10,10,10,-10,-10,5,0,0,0,0,5,-10,-20,-10,-10,-10,-10,-10,-10,-20], R:[0,0,0,0,0,0,0,0,5,10,10,10,10,10,10,5,-5,0,0,0,0,0,0,-5,-5,0,0,0,0,0,0,-5,-5,0,0,0,0,0,0,-5,-5,0,0,0,0,0,0,-5,-5,0,0,0,0,0,0,-5,0,0,0,5,5,0,0,0], Q:[-20,-10,-10,-5,-5,-10,-10,-20,-10,0,0,0,0,0,0,-10,-10,0,5,5,5,5,0,-10,-5,0,5,5,5,5,0,-5,0,0,5,5,5,5,0,-5,-10,5,5,5,5,5,0,-10,-10,0,5,0,0,0,0,-10,-20,-10,-10,-5,-5,-10,-10,-20], K:[-30,-40,-40,-50,-50,-40,-40,-30,-30,-40,-40,-50,-50,-40,-40,-30,-30,-40,-40,-50,-50,-40,-40,-30,-30,-40,-40,-50,-50,-40,-40,-30,-20,-30,-30,-40,-40,-30,-30,-20,-10,-20,-20,-20,-20,-20,-20,-10,20,20,0,0,0,0,20,20,20,30,10,0,0,10,30,20] };",
-    "function evaluateBoard(b) {",
-    "  let score = 0;",
-    "  const pawnFiles = { w: [0,0,0,0,0,0,0,0], b: [0,0,0,0,0,0,0,0] };",
-    "  const bishopCount = { w: 0, b: 0 };",
-    "  for (let i = 0; i < 64; i++) {",
-    "    const p = b[i]; if (!p) continue;",
-    "    const col = color(p), t = type(p);",
-    "    const val = PIECE_VALUE[t];",
-    "    const pstIdx = col === 'w' ? i : (63 - i);",
-    "    const posBonus = PST[t] ? PST[t][pstIdx] : 0;",
-    "    score += col === 'w' ? (val + posBonus) : -(val + posBonus);",
-    "    if (t === 'P') pawnFiles[col][i % 8]++;",
-    "    else if (t === 'B') bishopCount[col]++;",
-    "  }",
-    "  if (bishopCount.w >= 2) score += 30;",
-    "  if (bishopCount.b >= 2) score -= 30;",
-    "  for (let c = 0; c < 8; c++) {",
-    "    if (pawnFiles.w[c] >= 2) score -= 14 * (pawnFiles.w[c] - 1);",
-    "    if (pawnFiles.b[c] >= 2) score += 14 * (pawnFiles.b[c] - 1);",
-    "    if (pawnFiles.w[c] > 0 && (c === 0 || pawnFiles.w[c-1] === 0) && (c === 7 || pawnFiles.w[c+1] === 0)) score -= 12 * pawnFiles.w[c];",
-    "    if (pawnFiles.b[c] > 0 && (c === 0 || pawnFiles.b[c-1] === 0) && (c === 7 || pawnFiles.b[c+1] === 0)) score += 12 * pawnFiles.b[c];",
-    "  }",
-    "  for (let i = 0; i < 64; i++) {",
-    "    const p = b[i]; if (!p) continue;",
-    "    const [r, c] = rc(i); const col = color(p), t = type(p);",
-    "    if (t === 'R') {",
-    "      const own = pawnFiles[col][c], theirs = pawnFiles[opp(col)][c];",
-    "      if (own === 0 && theirs === 0) score += col === 'w' ? 20 : -20;",
-    "      else if (own === 0) score += col === 'w' ? 10 : -10;",
-    "    } else if (t === 'P') {",
-    "      const oppCol = opp(col); let passed = true;",
-    "      for (let cc = Math.max(0, c - 1); cc <= Math.min(7, c + 1) && passed; cc++) {",
-    "        for (let rr = 0; rr < 8 && passed; rr++) {",
-    "          if (b[idx(rr, cc)] !== oppCol + 'P') continue;",
-    "          if (col === 'w' && rr < r) passed = false;",
-    "          if (col === 'b' && rr > r) passed = false;",
-    "        }",
-    "      }",
-    "      if (passed) { const advance = col === 'w' ? (6 - r) : (r - 1); score += (col === 'w' ? 1 : -1) * (10 + advance * 8); }",
-    "    } else if (t === 'K') {",
-    "      let shield = 0; const shieldRow = col === 'w' ? r - 1 : r + 1;",
-    "      for (let cc = c - 1; cc <= c + 1; cc++) { if (inb(shieldRow, cc) && b[idx(shieldRow, cc)] === col + 'P') shield++; }",
-    "      score += col === 'w' ? shield * 8 : -shield * 8;",
-    "    } else if (t === 'N' || t === 'B' || t === 'Q') {",
-    "      const mob = pieceAttacks(b, i).length;",
-    "      score += (col === 'w' ? 1 : -1) * Math.min(mob, 10) * 2;",
-    "    }",
-    "  }",
-    "  return score;",
-    "}",
+    "function evaluateBoard(b) { let score = 0; for (let i=0;i<64;i++) { const p = b[i]; if (!p) continue; const col = color(p), t = type(p); const val = PIECE_VALUE[t]; const pstIdx = col === 'w' ? i : (63-i); const posBonus = PST[t] ? PST[t][pstIdx] : 0; score += col === 'w' ? (val+posBonus) : -(val+posBonus); } return score; }",
     "function orderMoves(state, moves) { return moves.map(mv => { let score = 0; if (mv.capture) { const victim = state.board[mv.to]; const attacker = state.board[mv.from]; score = 1000 + (victim ? PIECE_VALUE[type(victim)] : 100) - PIECE_VALUE[type(attacker)]/10; } if (mv.promo) score += 800; return { mv, score }; }).sort((a,b) => b.score - a.score).map(x => x.mv); }",
     "function pseudoCaptureMoves(state, col) { const result = []; for (let i=0;i<64;i++) { if (state.board[i] && color(state.board[i]) === col) { const pm = pseudoMoves(state, i); for (const mv of pm) if (mv.capture || mv.promo) result.push(mv); } } return result; }",
     "function legalCaptureMoves(state, col) { return pseudoCaptureMoves(state, col).filter(mv => { const res = applyMove(state, mv, 'Q'); const kIdx = findKing(res.board, col); return !isSquareAttacked(res.board, kIdx, opp(col)); }); }",
-    "function pseudoAllMoves(state, col) {",
-    "  const result = [];",
-    "  for (let i = 0; i < 64; i++) { if (state.board[i] && color(state.board[i]) === col) { const pm = pseudoMoves(state, i); for (const mv of pm) result.push(mv); } }",
-    "  return result;",
-    "}",
-    "function checkingMoves(state, col) {",
-    "  const oppCol = opp(col);",
-    "  const quiet = pseudoAllMoves(state, col).filter(mv => !mv.capture && !mv.promo);",
-    "  const res = [];",
-    "  for (const mv of quiet) {",
-    "    if (Date.now() > SEARCH_DEADLINE) break;",
-    "    const child = applyMove(state, mv, 'Q');",
-    "    const myKing = findKing(child.board, col);",
-    "    if (isSquareAttacked(child.board, myKing, oppCol)) continue;",
-    "    const theirKing = findKing(child.board, oppCol);",
-    "    if (isSquareAttacked(child.board, theirKing, col)) res.push(mv);",
-    "  }",
-    "  return res;",
-    "}",
-    "let SEARCH_DEADLINE = Infinity;",
-    "const TIMEOUT_SIGNAL = { timeout: true };",
-    "function quiescence(state, alpha, beta, maximizingWhite, ply, qdepth, topQ) {",
+    "function quiescence(state, alpha, beta, maximizingWhite, ply, qdepth) {",
     "  const standPat = evaluateBoard(state.board);",
     "  if (maximizingWhite) { if (standPat >= beta) return beta; if (standPat > alpha) alpha = standPat; } else { if (standPat <= alpha) return alpha; if (standPat < beta) beta = standPat; }",
     "  if (qdepth <= 0) return standPat;",
-    "  if (Date.now() > SEARCH_DEADLINE) throw TIMEOUT_SIGNAL;",
-    "  const col = maximizingWhite ? 'w' : 'b';",
-    "  let moves = legalCaptureMoves(state, col);",
-    "  if (topQ) { const checks = checkingMoves(state, col); if (checks.length) moves = moves.concat(checks); }",
-    "  if (moves.length === 0) return standPat;",
-    "  const ordered = orderMoves(state, moves);",
-    "  if (maximizingWhite) { let best = standPat; for (const mv of ordered) { const child = applyMove(state, mv, 'Q'); const score = quiescence(child, alpha, beta, false, ply+1, qdepth-1, false); if (score > best) best = score; if (best > alpha) alpha = best; if (alpha >= beta) break; } return best; }",
-    "  else { let best = standPat; for (const mv of ordered) { const child = applyMove(state, mv, 'Q'); const score = quiescence(child, alpha, beta, true, ply+1, qdepth-1, false); if (score < best) best = score; if (best < beta) beta = best; if (alpha >= beta) break; } return best; }",
+    "  const col = maximizingWhite ? 'w' : 'b'; const moves = legalCaptureMoves(state, col); if (moves.length === 0) return standPat; const ordered = orderMoves(state, moves);",
+    "  if (maximizingWhite) { let best = standPat; for (const mv of ordered) { const child = applyMove(state, mv, 'Q'); const score = quiescence(child, alpha, beta, false, ply+1, qdepth-1); if (score > best) best = score; if (best > alpha) alpha = best; if (alpha >= beta) break; } return best; }",
+    "  else { let best = standPat; for (const mv of ordered) { const child = applyMove(state, mv, 'Q'); const score = quiescence(child, alpha, beta, true, ply+1, qdepth-1); if (score < best) best = score; if (best < beta) beta = best; if (alpha >= beta) break; } return best; }",
     "}",
     "let QSEARCH_DEPTH = 2;",
     "const GRADE_DEPTH = 2;",
-    "const CPU_TIME_BUDGET_MS = 2200;",
-    "const HINT_TIME_BUDGET_MS = 2500;",
-    "const GRADE_TIME_BUDGET_MS = 1800;",
     "let TT = new Map();",
     "function posKey(state, col) {",
     "  let s = '';",
@@ -1149,10 +1055,9 @@
     "  return s;",
     "}",
     "function minimaxAB(state, depth, alpha, beta, maximizingWhite, ply) {",
-    "  if (Date.now() > SEARCH_DEADLINE) throw TIMEOUT_SIGNAL;",
     "  const col = maximizingWhite ? 'w' : 'b'; const moves = allLegalMovesForState(state, col);",
     "  if (moves.length === 0) { const kIdx = findKing(state.board, col); const inCheck = isSquareAttacked(state.board, kIdx, opp(col)); if (inCheck) return maximizingWhite ? -100000+ply : 100000-ply; return 0; }",
-    "  if (depth === 0) return quiescence(state, alpha, beta, maximizingWhite, ply, QSEARCH_DEPTH, true);",
+    "  if (depth === 0) return quiescence(state, alpha, beta, maximizingWhite, ply, QSEARCH_DEPTH);",
     "  const ttKey = depth + '|' + posKey(state, col);",
     "  const cached = TT.get(ttKey);",
     "  if (cached !== undefined) return cached;",
@@ -1165,45 +1070,6 @@
     "  return best;",
     "}",
     "function squareName(i) { const [r,c] = rc(i); return FILES[c] + (8-r); }",
-    "function squareIdxFromName(name) { const c = FILES.indexOf(name[0]); const r = 8 - parseInt(name[1], 10); return idx(r, c); }",
-    "const OPENING_BOOK = [",
-    "  ['e2e4','e7e5','g1f3','b8c6','f1b5'],",
-    "  ['e2e4','e7e5','g1f3','b8c6','f1c4'],",
-    "  ['e2e4','e7e5','g1f3','g8f6'],",
-    "  ['e2e4','e7e5','b1c3','g8f6'],",
-    "  ['e2e4','c7c5','g1f3','d7d6','d2d4'],",
-    "  ['e2e4','c7c5','b1c3','b8c6'],",
-    "  ['e2e4','e7e6','d2d4','d7d5'],",
-    "  ['e2e4','c7c6','d2d4','d7d5'],",
-    "  ['e2e4','d7d5','e4d5','d8d5'],",
-    "  ['e2e4','g8f6','e4e5','f6d5'],",
-    "  ['d2d4','d7d5','c2c4','e7e6'],",
-    "  ['d2d4','d7d5','c2c4','c7c6'],",
-    "  ['d2d4','g8f6','c2c4','g7g6'],",
-    "  ['d2d4','g8f6','c2c4','e7e6'],",
-    "  ['d2d4','g8f6','g1f3','d7d5'],",
-    "  ['c2c4','e7e5','b1c3','g8f6'],",
-    "  ['g1f3','d7d5','c2c4','e7e6'],",
-    "  ['g1f3','g8f6','c2c4','g7g6']",
-    "];",
-    "function pickBookMove(history, moves) {",
-    "  if (!history) return null;",
-    "  const played = history.map(h => squareName(h.from) + squareName(h.to));",
-    "  const candidates = [];",
-    "  for (const line of OPENING_BOOK) {",
-    "    if (played.length >= line.length) continue;",
-    "    let ok = true;",
-    "    for (let i = 0; i < played.length; i++) { if (line[i] !== played[i]) { ok = false; break; } }",
-    "    if (!ok) continue;",
-    "    const nextSq = line[played.length];",
-    "    const from = squareIdxFromName(nextSq.slice(0, 2));",
-    "    const to = squareIdxFromName(nextSq.slice(2, 4));",
-    "    const mv = moves.find(m => m.from === from && m.to === to);",
-    "    if (mv) candidates.push(mv);",
-    "  }",
-    "  if (!candidates.length) return null;",
-    "  return candidates[Math.floor(Math.random() * candidates.length)];",
-    "}",
     "const SAN_ES = { K:'R', Q:'D', R:'T', B:'A', N:'C', P:'' };",
     "function pieceNameEs(t) { return ({P:'peon',N:'caballo',B:'alfil',R:'torre',Q:'dama',K:'rey'})[t] || 'pieza'; }",
     "function pieceGenderEs(name) { return (name === 'torre' || name === 'dama') ? 'f' : 'm'; }",
@@ -1257,56 +1123,20 @@
     "  return { code: 'generico', text: 'Esa jugada quedo unos ' + pawnsTxt + ' por debajo de la mejor opcion en la evaluacion de la posicion, aunque no hay una unica razon tactica simple que lo explique.' };",
     "}",
     "function notateMove(piece, mv, isCapture, suffix, promoPiece) { if (mv.castle === 'K') return 'O-O' + suffix; if (mv.castle === 'Q') return 'O-O-O' + suffix; const symbol = SAN_ES[type(piece)]; const promoStr = mv.promo ? '=' + (SAN_ES[promoPiece || 'Q'] || 'D') : ''; return symbol + squareName(mv.from) + (isCapture ? 'x' : '-') + squareName(mv.to) + promoStr + suffix; }",
-    "function eloParams(elo) {",
-    "  const e = (typeof elo === 'number' && isFinite(elo)) ? Math.max(0, Math.min(3000, elo)) : 1000;",
-    "  const depth = e < 500 ? 1 : (e < 1000 ? 2 : (e < 1600 ? 3 : (e < 2300 ? 4 : 5)));",
-    "  const blunderChance = Math.max(0.01, Math.min(0.45, 0.45 * Math.exp(-e / 550)));",
-    "  const margin = Math.max(25, Math.min(350, 30 + 300 * Math.exp(-e / 900)));",
-    "  const wideMargin = Math.max(60, Math.min(1200, 150 + 1050 * Math.exp(-e / 700)));",
-    "  return { depth, blunderChance, margin, wideMargin };",
-    "}",
-    "function chooseCpuMove(state, difficulty, cpuColor, elo, history) {",
+    "function chooseCpuMove(state, difficulty, cpuColor) {",
     "  const moves = allLegalMovesForState(state, cpuColor); if (moves.length === 0) return null;",
-    "  const bookMv = pickBookMove(history, moves);",
-    "  if (bookMv) return bookMv;",
-    "  const DIFF_ELO_DEFAULT = { facil: 250, normal: 1000, dificil: 1750, experto: 2500 };",
-    "  const targetElo = (typeof elo === 'number' && isFinite(elo)) ? elo : (DIFF_ELO_DEFAULT[difficulty] || 1000);",
-    "  const params = eloParams(targetElo);",
+    "  if (difficulty === 'facil') return moves[Math.floor(Math.random() * moves.length)];",
     "  TT.clear();",
-    "  const maxDepth = params.depth; QSEARCH_DEPTH = 2;",
-    "  const maximizingWhite = cpuColor === 'w';",
-    "  SEARCH_DEADLINE = Date.now() + CPU_TIME_BUDGET_MS;",
-    "  let scored = orderMoves(state, moves).map(mv => ({ mv, score: 0 }));",
-    "  for (let depth = 1; depth <= maxDepth; depth++) {",
-    "    const iterScored = [];",
-    "    try {",
-    "      for (const entry of scored) { const child = applyMove(state, entry.mv, 'Q'); const score = minimaxAB(child, depth-1, -Infinity, Infinity, !maximizingWhite, 1); iterScored.push({ mv: entry.mv, score }); }",
-    "    } catch (err) { if (err === TIMEOUT_SIGNAL) break; throw err; }",
-    "    if (iterScored.length !== scored.length) break;",
-    "    iterScored.sort((a, b) => maximizingWhite ? b.score - a.score : a.score - b.score);",
-    "    scored = iterScored;",
-    "    if (Date.now() > SEARCH_DEADLINE) break;",
-    "  }",
-    "  SEARCH_DEADLINE = Infinity;",
-    "  let bestScore = maximizingWhite ? -Infinity : Infinity;",
-    "  for (const s of scored) { if (maximizingWhite ? s.score > bestScore : s.score < bestScore) bestScore = s.score; }",
-    "  const useWideMargin = Math.random() < params.blunderChance;",
-    "  const marginToUse = useWideMargin ? params.wideMargin : params.margin;",
-    "  const pool = scored.filter(s => Math.abs(s.score - bestScore) <= marginToUse);",
-    "  return pool[Math.floor(Math.random() * pool.length)].mv;",
+    "  const depth = difficulty === 'normal' ? 2 : (difficulty === 'dificil' ? 3 : 4); QSEARCH_DEPTH = 2;",
+    "  const maximizingWhite = cpuColor === 'w'; let bestScore = maximizingWhite ? -Infinity : Infinity; let bestMoves = [];",
+    "  for (const mv of orderMoves(state, moves)) { const child = applyMove(state, mv, 'Q'); const score = minimaxAB(child, depth-1, -Infinity, Infinity, !maximizingWhite, 1); if (maximizingWhite ? score > bestScore : score < bestScore) { bestScore = score; bestMoves = [mv]; } else if (score === bestScore) bestMoves.push(mv); }",
+    "  return bestMoves[Math.floor(Math.random() * bestMoves.length)];",
     "}",
     "function gradeMove(beforeState, mv, moverColor, promoPiece, plyNumber) {",
-    "  TT.clear(); QSEARCH_DEPTH = 2; SEARCH_DEADLINE = Date.now() + GRADE_TIME_BUDGET_MS;",
-    "  const maximizingWhite = moverColor === 'w'; const candidates = allLegalMovesForState(beforeState, moverColor);",
+    "  TT.clear(); QSEARCH_DEPTH = 2; const maximizingWhite = moverColor === 'w'; const candidates = allLegalMovesForState(beforeState, moverColor);",
     "  let bestScore = maximizingWhite ? -Infinity : Infinity; let bestMv = null;",
-    "  try {",
-    "    for (const cand of orderMoves(beforeState, candidates)) { const child = applyMove(beforeState, cand, 'Q'); const score = minimaxAB(child, GRADE_DEPTH-1, -Infinity, Infinity, !maximizingWhite, 1); if (maximizingWhite ? score > bestScore : score < bestScore) { bestScore = score; bestMv = cand; } }",
-    "  } catch (err) { if (err !== TIMEOUT_SIGNAL) throw err; }",
-    "  let actualScore;",
-    "  try {",
-    "    const played = applyMove(beforeState, mv, promoPiece || 'Q'); actualScore = minimaxAB(played, GRADE_DEPTH-1, -Infinity, Infinity, !maximizingWhite, 1);",
-    "  } catch (err) { if (err !== TIMEOUT_SIGNAL) throw err; actualScore = bestScore; }",
-    "  SEARCH_DEADLINE = Infinity;",
+    "  for (const cand of orderMoves(beforeState, candidates)) { const child = applyMove(beforeState, cand, 'Q'); const score = minimaxAB(child, GRADE_DEPTH-1, -Infinity, Infinity, !maximizingWhite, 1); if (maximizingWhite ? score > bestScore : score < bestScore) { bestScore = score; bestMv = cand; } }",
+    "  const played = applyMove(beforeState, mv, promoPiece || 'Q'); const actualScore = minimaxAB(played, GRADE_DEPTH-1, -Infinity, Infinity, !maximizingWhite, 1);",
     "  let loss = maximizingWhite ? bestScore - actualScore : actualScore - bestScore; if (loss < 0) loss = 0;",
     "  let result;",
     "  if (plyNumber <= 8 && loss < 30) result = { label: 'Libro', cls: 'grade-libro' };",
@@ -1317,20 +1147,16 @@
     "  return result;",
     "}",
     "function findBestMove(state, col, depthOverride) {",
-    "  TT.clear(); QSEARCH_DEPTH = 2; SEARCH_DEADLINE = Date.now() + HINT_TIME_BUDGET_MS;",
-    "  const moves = allLegalMovesForState(state, col); if (moves.length === 0) return null;",
+    "  TT.clear(); QSEARCH_DEPTH = 2; const moves = allLegalMovesForState(state, col); if (moves.length === 0) return null;",
     "  const depth = depthOverride || 2; const maximizingWhite = col === 'w'; let bestScore = maximizingWhite ? -Infinity : Infinity; let bestMv = null;",
-    "  try {",
-    "    for (const mv of orderMoves(state, moves)) { const child = applyMove(state, mv, 'Q'); const score = minimaxAB(child, depth-1, -Infinity, Infinity, !maximizingWhite, 1); if (maximizingWhite ? score > bestScore : score < bestScore) { bestScore = score; bestMv = mv; } }",
-    "  } catch (err) { if (err !== TIMEOUT_SIGNAL) throw err; }",
-    "  SEARCH_DEADLINE = Infinity;",
-    "  return bestMv || moves[0];",
+    "  for (const mv of orderMoves(state, moves)) { const child = applyMove(state, mv, 'Q'); const score = minimaxAB(child, depth-1, -Infinity, Infinity, !maximizingWhite, 1); if (maximizingWhite ? score > bestScore : score < bestScore) { bestScore = score; bestMv = mv; } }",
+    "  return bestMv;",
     "}",
     "self.onmessage = function(e) {",
     "  const { id, type, payload } = e.data;",
     "  try {",
     "    let result;",
-    "    if (type === 'cpu') result = chooseCpuMove(payload.state, payload.difficulty, payload.cpuColor, payload.elo, payload.history);",
+    "    if (type === 'cpu') result = chooseCpuMove(payload.state, payload.difficulty, payload.cpuColor);",
     "    else if (type === 'grade') result = gradeMove(payload.beforeState, payload.mv, payload.moverColor, payload.promoPiece, payload.plyNumber);",
     "    else if (type === 'hint') result = findBestMove(payload.state, payload.col, payload.depth);",
     "    self.postMessage({ id, result });",
@@ -1392,7 +1218,7 @@
       setTimeout(() => {
         try {
           let result;
-          if (type === 'cpu') result = fallbackEngine.chooseCpuMove(payload.state, payload.difficulty, payload.cpuColor, payload.elo, payload.history);
+          if (type === 'cpu') result = fallbackEngine.chooseCpuMove(payload.state, payload.difficulty, payload.cpuColor);
           else if (type === 'grade') result = fallbackEngine.gradeMove(payload.beforeState, payload.mv, payload.moverColor, payload.promoPiece, payload.plyNumber);
           else if (type === 'hint') result = fallbackEngine.findBestMove(payload.state, payload.col, payload.depth);
           resolve(result);
@@ -2641,8 +2467,7 @@ function makeWoodAudio(ctx) {
 
   function cpuMove() {
     const state = { board, castling, epTarget };
-    const history = plyHistory.map(e => ({ from: e.lastMove.from, to: e.lastMove.to }));
-    callWorker('cpu', { state, difficulty, cpuColor, elo: difficultyElo, history }).then(mv => {
+    callWorker('cpu', { state, difficulty, cpuColor }).then(mv => {
       if (mv) finalizeMove(mv, 'Q');
     }).catch(() => {
       // Ultimo recurso si ni el worker ni el motor de respaldo funcionan.
@@ -2772,7 +2597,7 @@ function makeWoodAudio(ctx) {
     parts.push(vsComputer ? 'Vs computadora' : '2 jugadores');
     if (vsComputer) {
       const diffLabel = { facil: 'Facil', normal: 'Normal', dificil: 'Dificil', experto: 'Experto' }[difficulty];
-      parts.push(diffLabel + ' (' + difficultyElo + ' Elo)');
+      parts.push(diffLabel);
       parts.push(humanColor === 'w' ? 'Blancas' : 'Negras');
     }
     parts.push(timeControl ? (timeControl / 60) + (timeIncrement ? '+' + timeIncrement : ' min') : 'Sin tiempo');
@@ -2805,42 +2630,13 @@ function makeWoodAudio(ctx) {
     learnGoStep(1);
   };
 
-  const eloSlider = document.getElementById('eloSlider');
-  const eloPickerValue = document.getElementById('eloPickerValue');
-
-  // Ajusta el rango (min/max) del control deslizante al nivel elegido y fija
-  // un valor de Elo dentro de ese rango (por defecto, el punto medio). Este
-  // es el numero exacto que despues calibra la fuerza de la CPU.
-  function syncEloSlider(level, presetValue) {
-    const range = DIFFICULTY_ELO_RANGES[level] || [800, 1200];
-    eloSlider.min = range[0];
-    eloSlider.max = range[1];
-    const mid = Math.round((range[0] + range[1]) / 2);
-    const v = Math.max(range[0], Math.min(range[1], (presetValue != null ? presetValue : mid)));
-    eloSlider.value = v;
-    eloPickerValue.textContent = v;
-    difficultyElo = v;
-  }
-
   document.querySelectorAll('#diffBar .diff-btn').forEach(btn => {
     btn.onclick = () => {
       document.querySelectorAll('#diffBar .diff-btn').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
       difficulty = btn.dataset.level;
-      syncEloSlider(difficulty);
       startGame();
     };
-  });
-
-  // Mientras se arrastra el control solo se actualiza el numero en pantalla
-  // (no se reinicia la partida en cada pixel de movimiento); recien al
-  // soltar (o al mover con las flechas del teclado) se aplica de verdad.
-  eloSlider.addEventListener('input', () => {
-    eloPickerValue.textContent = eloSlider.value;
-  });
-  eloSlider.addEventListener('change', () => {
-    difficultyElo = parseInt(eloSlider.value, 10);
-    startGame();
   });
 
   document.querySelectorAll('#starterBar .diff-btn').forEach(btn => {
@@ -2887,9 +2683,6 @@ function makeWoodAudio(ctx) {
   }
 
   function startGame() {
-    // difficultyElo ya viene fijado por el control deslizante de Elo (o por
-    // loadGame() al recuperar una partida guardada); aca no se vuelve a
-    // sortear, para que la CPU juegue siempre al Elo que el jugador eligio.
     initState();
     document.getElementById('board').classList.remove('shake');
     document.getElementById('summaryModal').style.display = 'none';
@@ -4326,7 +4119,7 @@ function makeWoodAudio(ctx) {
     if (puzzleMode || onlineMode) return;
     try {
       const data = {
-        board, turn, castling, epTarget, vsComputer, difficulty, difficultyElo, humanColor, cpuColor,
+        board, turn, castling, epTarget, vsComputer, difficulty, humanColor, cpuColor,
         timeControl, timeIncrement, clockWhite, clockBlack, boardFlipped,
         moveHistory, plyHistory, halfmoveClock, positionCounts, over
       };
@@ -4341,14 +4134,6 @@ function makeWoodAudio(ctx) {
     epTarget = data.epTarget;
     vsComputer = data.vsComputer;
     difficulty = data.difficulty;
-    if (typeof data.difficultyElo === 'number' && isFinite(data.difficultyElo)) {
-      difficultyElo = data.difficultyElo;
-    } else if (vsComputer) {
-      // partida guardada antes de que existiera este campo: sorteamos uno
-      // dentro del rango del nivel para no dejarlo sin calibrar.
-      const range = DIFFICULTY_ELO_RANGES[difficulty] || [800, 1200];
-      difficultyElo = range[0] + Math.floor(Math.random() * (range[1] - range[0] + 1));
-    }
     humanColor = data.humanColor;
     cpuColor = data.cpuColor;
     timeControl = data.timeControl;
@@ -4372,7 +4157,6 @@ function makeWoodAudio(ctx) {
     diffBar.style.display = vsComputer ? 'flex' : 'none';
     starterBar.style.display = vsComputer ? 'flex' : 'none';
     document.querySelectorAll('#diffBar .diff-btn').forEach(b => b.classList.toggle('active', b.dataset.level === difficulty));
-    if (vsComputer) syncEloSlider(difficulty, difficultyElo);
     document.querySelectorAll('#starterBar .diff-btn').forEach(b => b.classList.toggle('active', b.dataset.color === humanColor));
     updateTimeToggleLabel();
     document.querySelectorAll('#timeBar .diff-btn').forEach(b => b.classList.toggle('active', parseInt(b.dataset.time, 10) * 60 === timeControl && (parseInt(b.dataset.inc, 10) || 0) === timeIncrement));
