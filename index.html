@@ -40,7 +40,7 @@
   body {
     margin: 0; height: 100%;
     font-family: var(--f-body); font-size: 15px; line-height: 1.5;
-    background: var(--checker) 0 0/var(--checker-size) var(--checker-size), var(--page); color: var(--txt);
+    background: var(--page); color: var(--txt);
     -webkit-font-smoothing: antialiased;
   }
   h1 { display: none; }
@@ -56,7 +56,7 @@
   #rail {
     display: flex; align-items: center; gap: 14px;
     height: 54px; flex: 0 0 auto; padding: 0 14px;
-    border-bottom: 1px solid var(--line); background: var(--checker) 0 0/var(--checker-size) var(--checker-size), var(--surface);
+    border-bottom: 1px solid var(--line); background: var(--surface);
   }
   #brand { display: flex; align-items: center; gap: 9px; font-family: var(--f-display); font-weight: 700; font-size: 17px; letter-spacing: -.01em; }
   #brand svg { width: 22px; height: 22px; flex: 0 0 auto; }
@@ -127,7 +127,7 @@
   #status { font-size: 14px; font-weight: 500; color: var(--txt-dim); text-align: center; min-height: 21px; }
   #reviewBar, #puzzleBar, #onlineBar, #learnBar {
     display: flex; align-items: center; gap: 7px; flex-wrap: wrap; justify-content: center;
-    padding: 7px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--checker) 0 0/var(--checker-size) var(--checker-size), var(--surface); font-size: 12.5px;
+    padding: 7px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); font-size: 12.5px;
   }
   #reviewBar button, #puzzleBar button, #learnBar button {
     font: 500 12px/1 var(--f-body); color: var(--txt-dim); background: var(--raised);
@@ -142,7 +142,7 @@
   #reviewLabel, #puzzleCounter, #onlineBarStatus { font-family: var(--f-data); font-size: 12px; color: var(--txt-dim); }
 
   /* ============ PANEL LATERAL ============ */
-  #sidePanel { flex: 0 0 270px; border-left: 1px solid var(--line); display: flex; flex-direction: column; min-height: 0; background: var(--checker) 0 0/var(--checker-size) var(--checker-size), var(--surface); }
+  #sidePanel { flex: 0 0 270px; border-left: 1px solid var(--line); display: flex; flex-direction: column; min-height: 0; background: var(--surface); }
   #sidePanel h3 { font-family: var(--f-data); font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--txt-faint); font-weight: 500; margin: 0; padding: 14px 16px 8px; }
   #moveList { flex: 1; overflow-y: auto; padding: 0 10px 10px; font-family: var(--f-data); font-size: 13px; }
   .move-row { display: grid; grid-template-columns: 26px 1fr 1fr; gap: 4px; padding: 4px 6px; border-radius: 6px; }
@@ -176,7 +176,7 @@
   #appLayout.settings-open #scrim { pointer-events: auto; }
   #settingsPanel {
     position: absolute; top: 0; right: 0; bottom: 0; width: 330px; max-width: 100%;
-    background: var(--checker) 0 0/var(--checker-size) var(--checker-size), var(--surface); border-left: 1px solid var(--line); z-index: 50;
+    background: var(--surface); border-left: 1px solid var(--line); z-index: 50;
     display: flex; flex-direction: column; transform: translateX(101%);
     transition: transform .24s cubic-bezier(.3,.8,.4,1);
   }
@@ -196,7 +196,8 @@
 
   #modeBar { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 8px; }
   #diffBar, #starterBar, .time-all, .time-group { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-  #diffBar { grid-template-columns: 1fr 1fr; }
+  #diffBar { grid-template-columns: 1fr 1fr; flex-wrap: wrap; }
+  #diffBar .diff-btn { flex: 1 1 calc(50% - 3px); }
   .time-all { grid-template-columns: 1fr; }
   .time-group { grid-template-columns: 1fr 1fr 1fr; }
   #timeBar { margin-top: 4px; }
@@ -208,6 +209,12 @@
   }
   .diff-btn:hover { border-color: var(--line-strong); color: var(--txt); background: color-mix(in srgb, var(--raised) 80%, var(--txt) 6%); }
   .diff-btn.active { border-color: var(--live); color: var(--txt); box-shadow: inset 0 0 0 1px var(--live); }
+  .diff-btn .diff-elo { display: block; font-size: 10px; font-weight: 400; color: var(--txt-faint); margin-top: 3px; }
+
+  #eloPicker { flex: 1 0 100%; width: 100%; margin-top: 2px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--raised); }
+  #eloPickerRow { display: flex; justify-content: space-between; align-items: baseline; font: 500 12px/1 var(--f-body); color: var(--txt-dim); margin-bottom: 9px; }
+  #eloPickerRow b { font-family: var(--f-data); color: var(--live); font-size: 15px; font-weight: 700; }
+  #eloSlider { width: 100%; display: block; accent-color: var(--live); height: 4px; cursor: pointer; }
 
   .mode-btn {
     display: flex; flex-direction: column; align-items: flex-start; gap: 7px;
@@ -427,7 +434,7 @@
   #onlineChatPanel {
     position: fixed; right: 16px; bottom: 16px; width: 320px; max-width: calc(100vw - 24px);
     max-height: min(460px, calc(100dvh - 90px)); display: none; flex-direction: column;
-    background: var(--checker) 0 0/var(--checker-size) var(--checker-size), var(--surface); border: 1px solid var(--line); border-radius: 14px;
+    background: var(--surface); border: 1px solid var(--line); border-radius: 14px;
     box-shadow: 0 24px 60px var(--shadow); z-index: 120; overflow: hidden;
   }
   #onlineChatPanel.open { display: flex; }
@@ -464,7 +471,7 @@
     z-index: 200; align-items: center; justify-content: center; padding: 18px;
   }
   #promoBox, #summaryBox, .modal-box {
-    background: var(--checker) 0 0/var(--checker-size) var(--checker-size), var(--surface); border: 1px solid var(--line); border-radius: 16px;
+    background: var(--surface); border: 1px solid var(--line); border-radius: 16px;
     padding: 20px; max-width: 460px; width: 100%; max-height: 84dvh; overflow-y: auto;
     box-shadow: 0 24px 60px var(--shadow);
   }
@@ -478,7 +485,7 @@
     border: 1px solid var(--line-strong); background: var(--raised); color: var(--txt); margin-top: 12px; margin-right: 8px;
   }
   #confirmOkBtn { background: var(--live); color: var(--live-on); border-color: var(--live); }
-  #historyClearBtn { border-color: color-mix(in srgb, var(--alert) 50%, transparent); color: var(--alert); }
+  #historyClearBtn { border-color: var(--alert); color: var(--alert); }
   #confirmActions { display: flex; gap: 8px; }
   #confirmMessage { margin: 0; color: var(--txt-dim); }
   #historyList { font-size: 13px; }
@@ -529,7 +536,7 @@
     #reset { display: none; }
     #tabbar {
       display: grid; grid-template-columns: repeat(5, 1fr); flex: 0 0 auto;
-      border-top: 1px solid var(--line); background: var(--checker) 0 0/var(--checker-size) var(--checker-size), var(--surface);
+      border-top: 1px solid var(--line); background: var(--surface);
       padding: 6px 4px calc(8px + env(safe-area-inset-bottom, 0px));
     }
     #tabbar button {
@@ -737,10 +744,14 @@
       <div id="learnLessonList" style="display:none;"></div>
 
       <div id="diffBar" style="display:none;">
-        <button class="diff-btn" data-level="facil">Facil</button>
-        <button class="diff-btn active" data-level="normal">Normal</button>
-        <button class="diff-btn" data-level="dificil">Dificil</button>
-        <button class="diff-btn" data-level="experto">Experto</button>
+        <button class="diff-btn" data-level="facil">Facil<span class="diff-elo">0-500 Elo</span></button>
+        <button class="diff-btn active" data-level="normal">Normal<span class="diff-elo">500-1500 Elo</span></button>
+        <button class="diff-btn" data-level="dificil">Dificil<span class="diff-elo">1500-2000 Elo</span></button>
+        <button class="diff-btn" data-level="experto">Experto<span class="diff-elo">2000-3000 Elo</span></button>
+        <div id="eloPicker">
+          <div id="eloPickerRow"><span>Elo exacto dentro del nivel</span><b id="eloPickerValue">1000</b></div>
+          <input type="range" id="eloSlider" min="500" max="1500" step="10" value="1000">
+        </div>
       </div>
 
       <div id="starterBar" style="display:none;">
@@ -903,7 +914,12 @@
   };
 
   let board, turn, castling, epTarget, selected, legalMovesForSelected, over, kingInCheckSq;
-  let vsComputer = false, difficulty = 'normal', humanColor = 'w', cpuColor = 'b';
+  let vsComputer = false, difficulty = 'normal', difficultyElo = 1000, humanColor = 'w', cpuColor = 'b';
+  // Rango de Elo aproximado que representa cada nivel al jugar contra la
+  // computadora. Al empezar una partida se sortea un valor dentro del rango
+  // (difficultyElo) y ese numero es el que calibra que tan fuerte/precisa
+  // juega la maquina (ver eloParams() en el motor, mas abajo).
+  const DIFFICULTY_ELO_RANGES = { facil: [0, 500], normal: [500, 1500], dificil: [1500, 2000], experto: [2000, 3000] };
   let lastMove = null, mateSquares = [];
   let justMoved = false;
   let timeControl = 0, timeIncrement = 0, clockWhite = 0, clockBlack = 0, clockInterval = null;
@@ -1123,14 +1139,28 @@
     "  return { code: 'generico', text: 'Esa jugada quedo unos ' + pawnsTxt + ' por debajo de la mejor opcion en la evaluacion de la posicion, aunque no hay una unica razon tactica simple que lo explique.' };",
     "}",
     "function notateMove(piece, mv, isCapture, suffix, promoPiece) { if (mv.castle === 'K') return 'O-O' + suffix; if (mv.castle === 'Q') return 'O-O-O' + suffix; const symbol = SAN_ES[type(piece)]; const promoStr = mv.promo ? '=' + (SAN_ES[promoPiece || 'Q'] || 'D') : ''; return symbol + squareName(mv.from) + (isCapture ? 'x' : '-') + squareName(mv.to) + promoStr + suffix; }",
-    "function chooseCpuMove(state, difficulty, cpuColor) {",
+    "function eloParams(elo) {",
+    "  const e = (typeof elo === 'number' && isFinite(elo)) ? elo : 1000;",
+    "  const depth = e < 650 ? 1 : (e < 1300 ? 2 : (e < 2000 ? 3 : 4));",
+    "  const blunderChance = Math.max(0.02, Math.min(0.8, 0.8 - (e / 3000) * 0.78));",
+    "  const margin = Math.max(20, Math.min(500, 500 - (e / 3000) * 480));",
+    "  return { depth, blunderChance, margin };",
+    "}",
+    "function chooseCpuMove(state, difficulty, cpuColor, elo) {",
     "  const moves = allLegalMovesForState(state, cpuColor); if (moves.length === 0) return null;",
-    "  if (difficulty === 'facil') return moves[Math.floor(Math.random() * moves.length)];",
+    "  const DIFF_ELO_DEFAULT = { facil: 250, normal: 1000, dificil: 1750, experto: 2500 };",
+    "  const targetElo = (typeof elo === 'number' && isFinite(elo)) ? elo : (DIFF_ELO_DEFAULT[difficulty] || 1000);",
+    "  const params = eloParams(targetElo);",
+    "  if (Math.random() < params.blunderChance) return moves[Math.floor(Math.random() * moves.length)];",
     "  TT.clear();",
-    "  const depth = difficulty === 'normal' ? 2 : (difficulty === 'dificil' ? 3 : 4); QSEARCH_DEPTH = 2;",
-    "  const maximizingWhite = cpuColor === 'w'; let bestScore = maximizingWhite ? -Infinity : Infinity; let bestMoves = [];",
-    "  for (const mv of orderMoves(state, moves)) { const child = applyMove(state, mv, 'Q'); const score = minimaxAB(child, depth-1, -Infinity, Infinity, !maximizingWhite, 1); if (maximizingWhite ? score > bestScore : score < bestScore) { bestScore = score; bestMoves = [mv]; } else if (score === bestScore) bestMoves.push(mv); }",
-    "  return bestMoves[Math.floor(Math.random() * bestMoves.length)];",
+    "  const depth = params.depth; QSEARCH_DEPTH = 2;",
+    "  const maximizingWhite = cpuColor === 'w';",
+    "  const scored = [];",
+    "  for (const mv of orderMoves(state, moves)) { const child = applyMove(state, mv, 'Q'); const score = minimaxAB(child, depth-1, -Infinity, Infinity, !maximizingWhite, 1); scored.push({ mv, score }); }",
+    "  let bestScore = maximizingWhite ? -Infinity : Infinity;",
+    "  for (const s of scored) { if (maximizingWhite ? s.score > bestScore : s.score < bestScore) bestScore = s.score; }",
+    "  const pool = scored.filter(s => Math.abs(s.score - bestScore) <= params.margin);",
+    "  return pool[Math.floor(Math.random() * pool.length)].mv;",
     "}",
     "function gradeMove(beforeState, mv, moverColor, promoPiece, plyNumber) {",
     "  TT.clear(); QSEARCH_DEPTH = 2; const maximizingWhite = moverColor === 'w'; const candidates = allLegalMovesForState(beforeState, moverColor);",
@@ -1156,7 +1186,7 @@
     "  const { id, type, payload } = e.data;",
     "  try {",
     "    let result;",
-    "    if (type === 'cpu') result = chooseCpuMove(payload.state, payload.difficulty, payload.cpuColor);",
+    "    if (type === 'cpu') result = chooseCpuMove(payload.state, payload.difficulty, payload.cpuColor, payload.elo);",
     "    else if (type === 'grade') result = gradeMove(payload.beforeState, payload.mv, payload.moverColor, payload.promoPiece, payload.plyNumber);",
     "    else if (type === 'hint') result = findBestMove(payload.state, payload.col, payload.depth);",
     "    self.postMessage({ id, result });",
@@ -1218,7 +1248,7 @@
       setTimeout(() => {
         try {
           let result;
-          if (type === 'cpu') result = fallbackEngine.chooseCpuMove(payload.state, payload.difficulty, payload.cpuColor);
+          if (type === 'cpu') result = fallbackEngine.chooseCpuMove(payload.state, payload.difficulty, payload.cpuColor, payload.elo);
           else if (type === 'grade') result = fallbackEngine.gradeMove(payload.beforeState, payload.mv, payload.moverColor, payload.promoPiece, payload.plyNumber);
           else if (type === 'hint') result = fallbackEngine.findBestMove(payload.state, payload.col, payload.depth);
           resolve(result);
@@ -2467,7 +2497,7 @@ function makeWoodAudio(ctx) {
 
   function cpuMove() {
     const state = { board, castling, epTarget };
-    callWorker('cpu', { state, difficulty, cpuColor }).then(mv => {
+    callWorker('cpu', { state, difficulty, cpuColor, elo: difficultyElo }).then(mv => {
       if (mv) finalizeMove(mv, 'Q');
     }).catch(() => {
       // Ultimo recurso si ni el worker ni el motor de respaldo funcionan.
@@ -2597,7 +2627,7 @@ function makeWoodAudio(ctx) {
     parts.push(vsComputer ? 'Vs computadora' : '2 jugadores');
     if (vsComputer) {
       const diffLabel = { facil: 'Facil', normal: 'Normal', dificil: 'Dificil', experto: 'Experto' }[difficulty];
-      parts.push(diffLabel);
+      parts.push(diffLabel + ' (' + difficultyElo + ' Elo)');
       parts.push(humanColor === 'w' ? 'Blancas' : 'Negras');
     }
     parts.push(timeControl ? (timeControl / 60) + (timeIncrement ? '+' + timeIncrement : ' min') : 'Sin tiempo');
@@ -2630,13 +2660,42 @@ function makeWoodAudio(ctx) {
     learnGoStep(1);
   };
 
+  const eloSlider = document.getElementById('eloSlider');
+  const eloPickerValue = document.getElementById('eloPickerValue');
+
+  // Ajusta el rango (min/max) del control deslizante al nivel elegido y fija
+  // un valor de Elo dentro de ese rango (por defecto, el punto medio). Este
+  // es el numero exacto que despues calibra la fuerza de la CPU.
+  function syncEloSlider(level, presetValue) {
+    const range = DIFFICULTY_ELO_RANGES[level] || [800, 1200];
+    eloSlider.min = range[0];
+    eloSlider.max = range[1];
+    const mid = Math.round((range[0] + range[1]) / 2);
+    const v = Math.max(range[0], Math.min(range[1], (presetValue != null ? presetValue : mid)));
+    eloSlider.value = v;
+    eloPickerValue.textContent = v;
+    difficultyElo = v;
+  }
+
   document.querySelectorAll('#diffBar .diff-btn').forEach(btn => {
     btn.onclick = () => {
       document.querySelectorAll('#diffBar .diff-btn').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
       difficulty = btn.dataset.level;
+      syncEloSlider(difficulty);
       startGame();
     };
+  });
+
+  // Mientras se arrastra el control solo se actualiza el numero en pantalla
+  // (no se reinicia la partida en cada pixel de movimiento); recien al
+  // soltar (o al mover con las flechas del teclado) se aplica de verdad.
+  eloSlider.addEventListener('input', () => {
+    eloPickerValue.textContent = eloSlider.value;
+  });
+  eloSlider.addEventListener('change', () => {
+    difficultyElo = parseInt(eloSlider.value, 10);
+    startGame();
   });
 
   document.querySelectorAll('#starterBar .diff-btn').forEach(btn => {
@@ -2683,6 +2742,9 @@ function makeWoodAudio(ctx) {
   }
 
   function startGame() {
+    // difficultyElo ya viene fijado por el control deslizante de Elo (o por
+    // loadGame() al recuperar una partida guardada); aca no se vuelve a
+    // sortear, para que la CPU juegue siempre al Elo que el jugador eligio.
     initState();
     document.getElementById('board').classList.remove('shake');
     document.getElementById('summaryModal').style.display = 'none';
@@ -4119,7 +4181,7 @@ function makeWoodAudio(ctx) {
     if (puzzleMode || onlineMode) return;
     try {
       const data = {
-        board, turn, castling, epTarget, vsComputer, difficulty, humanColor, cpuColor,
+        board, turn, castling, epTarget, vsComputer, difficulty, difficultyElo, humanColor, cpuColor,
         timeControl, timeIncrement, clockWhite, clockBlack, boardFlipped,
         moveHistory, plyHistory, halfmoveClock, positionCounts, over
       };
@@ -4134,6 +4196,14 @@ function makeWoodAudio(ctx) {
     epTarget = data.epTarget;
     vsComputer = data.vsComputer;
     difficulty = data.difficulty;
+    if (typeof data.difficultyElo === 'number' && isFinite(data.difficultyElo)) {
+      difficultyElo = data.difficultyElo;
+    } else if (vsComputer) {
+      // partida guardada antes de que existiera este campo: sorteamos uno
+      // dentro del rango del nivel para no dejarlo sin calibrar.
+      const range = DIFFICULTY_ELO_RANGES[difficulty] || [800, 1200];
+      difficultyElo = range[0] + Math.floor(Math.random() * (range[1] - range[0] + 1));
+    }
     humanColor = data.humanColor;
     cpuColor = data.cpuColor;
     timeControl = data.timeControl;
@@ -4157,6 +4227,7 @@ function makeWoodAudio(ctx) {
     diffBar.style.display = vsComputer ? 'flex' : 'none';
     starterBar.style.display = vsComputer ? 'flex' : 'none';
     document.querySelectorAll('#diffBar .diff-btn').forEach(b => b.classList.toggle('active', b.dataset.level === difficulty));
+    if (vsComputer) syncEloSlider(difficulty, difficultyElo);
     document.querySelectorAll('#starterBar .diff-btn').forEach(b => b.classList.toggle('active', b.dataset.color === humanColor));
     updateTimeToggleLabel();
     document.querySelectorAll('#timeBar .diff-btn').forEach(b => b.classList.toggle('active', parseInt(b.dataset.time, 10) * 60 === timeControl && (parseInt(b.dataset.inc, 10) || 0) === timeIncrement));
