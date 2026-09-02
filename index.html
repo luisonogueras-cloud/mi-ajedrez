@@ -2466,11 +2466,17 @@ function makeWoodAudio(ctx) {
   }
 
   function cpuMove() {
+    // Red de seguridad: si por algun motivo quedaron dos setTimeout(cpuMove)
+    // encadenados (por ejemplo, entrar y salir rapido de la pantalla de
+    // inicio con la casita), el segundo no debe mover si ya no es el turno
+    // de la maquina o la partida ya termino.
+    if (!vsComputer || over || turn !== cpuColor) return;
     const state = { board, castling, epTarget };
     callWorker('cpu', { state, difficulty, cpuColor }).then(mv => {
-      if (mv) finalizeMove(mv, 'Q');
+      if (mv && !over && turn === cpuColor) finalizeMove(mv, 'Q');
     }).catch(() => {
       // Ultimo recurso si ni el worker ni el motor de respaldo funcionan.
+      if (over || turn !== cpuColor) return;
       const moves = allLegalMovesForState(state, cpuColor);
       const mv = moves[Math.floor(Math.random() * moves.length)];
       if (mv) finalizeMove(mv, 'Q');
@@ -2715,7 +2721,17 @@ function makeWoodAudio(ctx) {
   // pantalla de inicio, dismissLanding() la dispara al apretar Jugar.
   function maybeStartCpuTurn() {
     if (appLayout.classList.contains('landing')) return;
-    if (vsComputer && cpuColor === 'w' && !over) {
+    // Antes se chequeaba solo "cpuColor === 'w'", asumiendo que esta
+    // funcion solo se llamaba al arrancar una partida nueva (cuando turn
+    // siempre es 'w'). Pero tambien se llama al volver del boton "casita"
+    // (dismissLanding -> maybeStartCpuTurn), y ahi la partida puede ya
+    // estar en curso: si jugabas con negras y volvias a la pantalla de
+    // inicio sin que la maquina hubiera terminado de mover, al apretar
+    // "Jugar" de nuevo esto disparaba una jugada extra de la maquina sin
+    // que vos hubieras movido. Chequear el turno real evita esa jugada
+    // fantasma y sigue funcionando igual para el arranque de una partida
+    // nueva (ahi turn === 'w' === cpuColor cuando la maquina abre).
+    if (vsComputer && turn === cpuColor && !over) {
       statusText('Pensando...');
       setTimeout(cpuMove, 400);
     }
